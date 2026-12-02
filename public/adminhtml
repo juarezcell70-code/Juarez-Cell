@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel · Juarez Cell</title>
+<link rel="icon" href="img/logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/admin.css">
+<script type="module" src="js/admin.js"></script>
+</head>
+<body class="adm">
+
+<section id="tela-login" class="login" hidden>
+  <div class="login-arte">
+    <span class="orb"></span>
+    <h1>Painel<br><b>Juarez Cell</b></h1>
+    <p>Produtos, vitrine, banners, reservas, encomendas e clientes em um só lugar.</p>
+  </div>
+  <form id="form-login" class="login-card" novalidate>
+    <img src="img/logo.png" alt="Juarez Cell">
+    <h2>Acesso restrito</h2>
+    <label class="campo">E-mail<input type="email" id="login-email" autocomplete="username" required></label>
+    <label class="campo">Senha<input type="password" id="login-senha" autocomplete="current-password" required></label>
+    <button class="btn btn-teal full" id="btn-entrar" type="submit">Entrar</button>
+    <p class="login-erro" id="login-erro" role="alert"></p>
+    <a href="/" class="voltar">← Voltar para a loja</a>
+  </form>
+</section>
+
+<div id="app" class="app" hidden>
+  <aside class="lateral" id="lateral">
+    <div class="lat-marca">JUAREZ <b>CELL</b><small>administração</small></div>
+    <nav>
+      <button data-view="painel" class="ativo">Painel</button>
+      <button data-view="produtos">Produtos</button>
+      <button data-view="banners">Banners</button>
+      <button data-view="reservas">Reservas <em id="badge-res"></em></button>
+      <button data-view="encomendas">Encomendas <em id="badge-enc"></em></button>
+      <button data-view="clientes">Clientes</button>
+    </nav>
+    <div class="lat-pe">
+      <span id="adm-email"></span>
+      <a href="/" target="_blank" rel="noopener">Ver loja ↗</a>
+      <button id="sair">Sair</button>
+    </div>
+  </aside>
+
+  <main class="conteudo">
+    <header class="barra">
+      <button class="btn-menu" id="adm-menu" aria-label="Menu"><span></span><span></span><span></span></button>
+      <h1 id="titulo-view">Painel</h1>
+      <button class="btn btn-line sm atualizar" id="btn-atualizar">↻ Atualizar</button>
+    </header>
+
+    <section class="view ativo" id="v-painel">
+      <div class="stats" id="stats"></div>
+      <div class="cols">
+        <div class="bloco"><h3>Estoque baixo</h3><div id="lista-baixo"></div></div>
+        <div class="bloco"><h3>Últimas reservas</h3><div id="lista-ultimas"></div></div>
+      </div>
+    </section>
+
+    <section class="view" id="v-produtos">
+      <div class="ferramentas">
+        <input type="search" id="busca-prod" placeholder="Buscar produto..." maxlength="60">
+        <select id="filtro-prod-cat"></select>
+        <button class="btn btn-teal" id="novo-produto">+ Novo produto</button>
+      </div>
+      <div class="tabela-wrap">
+        <table class="tabela">
+          <thead><tr><th></th><th>Produto</th><th>Categoria</th><th>Preço</th><th>Estoque</th><th>Vitrine</th><th></th></tr></thead>
+          <tbody id="tb-produtos"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="view" id="v-banners">
+      <div class="ferramentas"><p class="dica">Os banners ativos aparecem no carrossel da loja, na ordem definida.</p><button class="btn btn-teal" id="novo-banner">+ Novo banner</button></div>
+      <div class="banners-grid" id="lista-banners"></div>
+    </section>
+
+    <section class="view" id="v-reservas">
+      <div class="filtro-status" id="filtro-res"></div>
+      <div class="pedidos" id="lista-reservas"></div>
+    </section>
+
+    <section class="view" id="v-encomendas">
+      <div class="filtro-status" id="filtro-enc"></div>
+      <div class="pedidos" id="lista-encomendas"></div>
+    </section>
+
+    <section class="view" id="v-clientes">
+      <div class="ferramentas">
+        <input type="search" id="busca-cli" placeholder="Buscar por nome, e-mail ou WhatsApp..." maxlength="60">
+        <span class="resumo" id="resumo-cli"></span>
+        <a class="btn btn-ink" href="/api/clientes?csv=1">Exportar e-mails (novidades)</a>
+      </div>
+      <div class="tabela-wrap">
+        <table class="tabela">
+          <thead><tr><th>Cliente</th><th>E-mail</th><th>WhatsApp</th><th>Novidades</th><th>Pedidos</th><th>Cadastro</th><th></th></tr></thead>
+          <tbody id="tb-clientes"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="dlg-produto" class="dlg dlg-form">
+  <form id="form-produto" novalidate>
+    <h2 id="dlg-produto-titulo">Novo produto</h2>
+    <input type="hidden" id="p-id"><input type="hidden" id="p-imagem">
+    <label class="campo full">Nome do produto *<input id="p-nome" maxlength="120" required></label>
+    <label class="campo">Marca<input id="p-marca" maxlength="40"></label>
+    <label class="campo">Categoria<select id="p-categoria"></select></label>
+    <label class="campo">Preço (R$) *<input id="p-preco" type="number" step="0.01" min="0" required></label>
+    <label class="campo">Preço promocional (R$)<input id="p-promo" type="number" step="0.01" min="0" placeholder="Opcional"></label>
+    <label class="campo">Estoque *<input id="p-estoque" type="number" step="1" min="0" required></label>
+    <div class="campo checks">
+      <label class="check"><input type="checkbox" id="p-destaque"> Destaque na vitrine</label>
+      <label class="check"><input type="checkbox" id="p-ativo" checked> Visível na loja</label>
+    </div>
+    <label class="campo full">Descrição<textarea id="p-desc" maxlength="1500" rows="4"></textarea></label>
+    <div class="upload">
+      <div class="preview" id="p-preview">Sem imagem</div>
+      <div class="upload-campos">
+        <label class="campo">Foto do produto (comprimida automaticamente)<input type="file" id="p-arquivo" accept="image/png,image/jpeg,image/webp"></label>
+        <label class="campo">ou link da imagem (https)<input id="p-url" type="url" placeholder="https://..."></label>
+        <button type="button" class="link-rem" id="p-remover">Remover imagem</button>
+      </div>
+    </div>
+    <div class="rodape-form"><button type="button" class="btn btn-line" data-fechar>Cancelar</button><button class="btn btn-teal" id="p-salvar" type="submit">Salvar produto</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-banner" class="dlg dlg-form">
+  <form id="form-banner" novalidate>
+    <h2 id="dlg-banner-titulo">Novo banner</h2>
+    <input type="hidden" id="b-id"><input type="hidden" id="b-imagem">
+    <label class="campo">Etiqueta (texto pequeno)<input id="b-etiqueta" maxlength="30" placeholder="Ex.: Black Friday"></label>
+    <label class="campo">Ordem<input id="b-ordem" type="number" step="1" value="1"></label>
+    <label class="campo full">Título<input id="b-titulo" maxlength="80"></label>
+    <label class="campo full">Subtítulo<input id="b-subtitulo" maxlength="160"></label>
+    <label class="campo">Texto do botão<input id="b-botao" maxlength="30" placeholder="Ex.: Ver ofertas"></label>
+    <label class="campo">Link do botão<input id="b-link" maxlength="300" placeholder="#ofertas ou https://..."></label>
+    <label class="check campo full"><input type="checkbox" id="b-ativo" checked> Banner ativo</label>
+    <div class="upload larga">
+      <div class="preview larga" id="b-preview">Sem imagem</div>
+      <div class="upload-campos">
+        <label class="campo">Imagem do banner (ideal 1800×800)<input type="file" id="b-arquivo" accept="image/png,image/jpeg,image/webp"></label>
+        <label class="campo">ou link da imagem (https)<input id="b-url" type="url" placeholder="https://..."></label>
+        <button type="button" class="link-rem" id="b-remover">Remover imagem</button>
+      </div>
+    </div>
+    <div class="rodape-form"><button type="button" class="btn btn-line" data-fechar>Cancelar</button><button class="btn btn-teal" id="b-salvar" type="submit">Salvar banner</button></div>
+  </form>
+</dialog>
+
+<div id="toasts" class="toasts"></div>
+</body>
+</html>
