@@ -2352,3 +2352,39 @@ h4 {
     transform: none
   }
 }
+/* ===== CORES / OPÇÕES DOS PRODUTOS ===== */
+.sem-cor{background:repeating-linear-gradient(45deg,#e3e8eb 0 3px,#fff 3px 6px)!important}
+.mini-cores{display:flex;gap:5px;align-items:center;margin-top:2px}
+.mini-cores i{width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.mini-cores em{font-style:normal;font-size:.72rem;color:var(--muted);font-weight:700}
+.sec-escura .mini-cores i{border-color:var(--ink-2);box-shadow:0 0 0 1px var(--ink-3)}
+
+.cores-escolha{display:grid;gap:10px}
+.cores-titulo{font-size:.88rem;color:var(--muted);font-weight:600}
+.cores-titulo b{color:var(--ink)}
+.cores-lista{display:flex;flex-wrap:wrap;gap:8px}
+.cor-opcao{display:inline-flex;align-items:center;gap:8px;padding:7px 12px 7px 7px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:.85rem;transition:.2s}
+.cor-opcao i{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);flex:none}
+.cor-opcao small{color:var(--muted);font-weight:600;font-size:.72rem}
+.cor-opcao:hover:not(:disabled){border-color:var(--teal)}
+.cor-opcao.ativo{border-color:var(--teal);background:var(--teal-3);box-shadow:0 0 0 3px var(--teal-3)}
+.cor-opcao:disabled{opacity:.45;cursor:not-allowed}
+.cor-opcao:disabled span{text-decoration:line-through}
+
+.var-tag{display:inline-flex;align-items:center;gap:6px;font-size:.76rem;font-weight:700;color:var(--ink-3);background:var(--bg);padding:3px 10px 3px 4px;border-radius:999px;margin:3px 0}
+.var-tag i{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.item-s>div:nth-child(2){display:grid;justify-items:start;gap:2px}
+
+/* ===== CUPOM NA SACOLA ===== */
+.cupom-box{margin-top:16px}
+.cupom-linha{display:flex;gap:8px}
+.cupom-linha input{flex:1;min-width:0;height:44px;border-radius:12px;border:1.5px dashed var(--teal);background:var(--teal-3);padding:0 14px;font-family:var(--f-tit);font-weight:700;letter-spacing:.08em;text-transform:uppercase;outline:0}
+.cupom-linha input::placeholder{text-transform:none;letter-spacing:0;font-family:var(--f-txt);font-weight:600;color:var(--teal-2)}
+.cupom-linha input:focus{border-style:solid;background:#fff;box-shadow:0 0 0 4px var(--teal-3)}
+.cupom-linha .btn{padding:0 18px;height:44px}
+.cupom-ok{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;background:#e6f6ef;color:#137a51;font-weight:700;font-size:.88rem}
+.cupom-ok button{color:var(--red);font-weight:700;font-size:.8rem;text-decoration:underline}
+.resumo-sacola{margin-top:12px}
+.resumo-sacola .linha{display:flex;justify-content:space-between;padding:6px 0;font-size:.92rem;color:var(--ink-3);font-weight:600}
+.resumo-sacola .linha.desconto{color:#137a51;font-weight:800}
+.resumo-sacola .total{margin-top:4px;border-top:1px dashed var(--line)}

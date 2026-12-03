@@ -1,4 +1,3 @@
-import { CATEGORIAS } from "./config.js";
 import { api } from "./api.js";
 import {
   $, $$, esc, money, safeImg, toast, comprimirImagem, limpar, soDigitos, normalizar, fmtTel,
@@ -6,11 +5,14 @@ import {
 } from "./utils.js";
 
 const S = {
-  produtos: [], banners: [], pedidos: [], encomendas: [], clientes: [],
+  produtos: [], categorias: [], cupons: [], banners: [], pedidos: [], encomendas: [], clientes: [],
   filtroRes: "novo", filtroEnc: "abertas", conhecidos: new Set(), timer: null, encPendente: false,
+  vars: [], // cores do produto que está aberto no formulário
 };
 const ROTAS = {
   produtos: "/api/produtos?todos=1",
+  categorias: "/api/categorias?todos=1",
+  cupons: "/api/cupons",
   banners: "/api/banners?todos=1",
   pedidos: "/api/pedidos?todos=1",
   encomendas: "/api/encomendas?todos=1",
@@ -18,6 +20,16 @@ const ROTAS = {
 };
 const arred = (v) => Math.round(Number(String(v).replace(",", ".")) * 100) / 100;
 const linkZap = (tel, txt) => `https://wa.me/55${soDigitos(tel)}?text=${encodeURIComponent(txt)}`;
+const corValida = (c) => /^#[0-9a-fA-F]{6}$/.test(String(c || ""));
+const dataCurta = (iso) => (iso ? String(iso).slice(0, 10).split("-").reverse().join("/") : "—");
+const temVar = (p) => Array.isArray(p.variacoes) && p.variacoes.length > 0;
+
+function pintarCores(raiz = document) {
+  $$("[data-cor]", raiz).forEach((el) => {
+    if (corValida(el.dataset.cor)) el.style.background = el.dataset.cor;
+    else el.classList.add("sem-cor");
+  });
+}
 
 /* ===== SESSÃO ===== */
 // Sem permissão ou sessão expirada: volta para a loja com o login aberto
@@ -40,13 +52,13 @@ async function verificarSessao() {
   try {
     const { usuario } = await api("/api/auth");
     if (usuario?.papel === "admin") return entrar(usuario);
-  } catch {}
+  } catch { }
   mostrarLogin();
 }
 
 async function entrar(u) {
   $("#adm-email").textContent = u.email;
-  $("#tela-login").hidden = true;
+  $("#carregando").hidden = true;
   $("#app").hidden = false;
   resetInativo();
   try {
@@ -59,8 +71,17 @@ async function entrar(u) {
   S.timer = setInterval(verificarNovos, 30000);
 }
 
+// Voltar: retorna à página anterior da loja (ou abre a loja, se veio direto)
+function voltar() {
+  let mesmoSite = false;
+  try { mesmoSite = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch { }
+  if (mesmoSite && history.length > 1) history.back();
+  else location.href = "/";
+}
+$$("[data-voltar]").forEach((b) => b.addEventListener("click", voltar));
+
 $("#sair").addEventListener("click", async () => {
-  try { await api("/api/auth?acao=sair", { metodo: "POST" }); } catch {}
+  try { await api("/api/auth?acao=sair", { metodo: "POST" }); } catch { }
   clearInterval(S.timer);
   location.replace("/");
 });
@@ -70,7 +91,7 @@ function resetInativo() {
   clearTimeout(timerInativo);
   if ($("#app").hidden) return;
   timerInativo = setTimeout(async () => {
-    try { await api("/api/auth?acao=sair", { metodo: "POST" }); } catch {}
+    try { await api("/api/auth?acao=sair", { metodo: "POST" }); } catch { }
     mostrarLogin();
   }, 30 * 60000);
 }
@@ -80,7 +101,10 @@ function resetInativo() {
 async function recarregar(...chaves) {
   const r = await Promise.all(chaves.map((k) => chamar(ROTAS[k])));
   chaves.forEach((k, i) => { S[k] = r[i]; });
+  preencherCategorias();
   renderProdutos();
+  renderCategorias();
+  renderCupons();
   renderBanners();
   renderReservas();
   renderEncomendas();
@@ -97,7 +121,7 @@ async function verificarNovos() {
         avisar(`${x.codigo.startsWith("JC") ? "Nova reserva" : "Nova encomenda"}: ${x.codigo}`);
       }
     });
-  } catch {}
+  } catch { }
 }
 
 function avisar(msg) {
@@ -113,7 +137,7 @@ function avisar(msg) {
     g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
     o.start();
     o.stop(ctx.currentTime + 0.6);
-  } catch {}
+  } catch { }
 }
 
 $("#btn-atualizar").addEventListener("click", async () => {
@@ -125,24 +149,32 @@ $("#btn-atualizar").addEventListener("click", async () => {
   }
 });
 
-/* ===== NAVEGAÇÃO ===== */
+/* ===== NAVEGAÇÃO ENTRE ABAS ===== */
 const TITULOS = {
-  painel: "Painel", produtos: "Produtos", banners: "Banners da vitrine",
-  reservas: "Reservas", encomendas: "Encomendas", clientes: "Clientes",
+  painel: "Painel", produtos: "Produtos", categorias: "Categorias", cupons: "Cupons de desconto",
+  banners: "Banners da vitrine", reservas: "Reservas", encomendas: "Encomendas", clientes: "Clientes",
 };
-$$(".lateral nav button").forEach((b) => b.addEventListener("click", () => {
-  $$(".lateral nav button").forEach((x) => x.classList.toggle("ativo", x === b));
-  $$(".view").forEach((v) => v.classList.toggle("ativo", v.id === "v-" + b.dataset.view));
-  $("#titulo-view").textContent = TITULOS[b.dataset.view];
+function irParaAba(nome) {
+  $$(".lateral nav button").forEach((x) => x.classList.toggle("ativo", x.dataset.view === nome));
+  $$(".view").forEach((v) => v.classList.toggle("ativo", v.id === "v-" + nome));
+  $("#titulo-view").textContent = TITULOS[nome];
   $("#lateral").classList.remove("aberta");
-}));
+}
+$$(".lateral nav button").forEach((b) => b.addEventListener("click", () => irParaAba(b.dataset.view)));
 $("#adm-menu").addEventListener("click", () => $("#lateral").classList.toggle("aberta"));
 $$("[data-fechar]").forEach((b) => b.addEventListener("click", () => b.closest("dialog").close()));
 
 /* ===== PAINEL ===== */
 function renderPainel() {
   const ativos = S.produtos.filter((p) => p.ativo);
-  const baixo = ativos.filter((p) => (p.estoque || 0) <= 2).sort((a, b) => a.estoque - b.estoque);
+  // Estoque baixo: considera cada cor separadamente
+  const baixo = [];
+  ativos.forEach((p) => {
+    if (temVar(p)) p.variacoes.forEach((v) => { if (v.estoque <= 2) baixo.push({ nome: `${p.nome} (${v.nome})`, estoque: v.estoque }); });
+    else if ((p.estoque || 0) <= 2) baixo.push({ nome: p.nome, estoque: p.estoque || 0 });
+  });
+  baixo.sort((a, b) => a.estoque - b.estoque);
+
   const novos = S.pedidos.filter((p) => p.status === "novo").length;
   const encNovas = S.encomendas.filter((e) => e.status === "novo").length;
   const encAbertas = S.encomendas.filter((e) => !["concluido", "cancelado"].includes(e.status)).length;
@@ -154,6 +186,7 @@ function renderPainel() {
     })
     .reduce((s, p) => s + (Number(p.total) || 0), 0);
   const valorEstoque = S.produtos.reduce((s, p) => s + precoFinal(p) * (Number(p.estoque) || 0), 0);
+  const cuponsAtivos = S.cupons.filter((c) => c.ativo).length;
 
   $("#stats").innerHTML = [
     ["Vendas concluídas no mês", money(vendas), "dest"],
@@ -161,11 +194,12 @@ function renderPainel() {
     ["Encomendas em aberto", encAbertas],
     ["Clientes cadastrados", S.clientes.filter((c) => c.papel === "cliente").length],
     ["Produtos na vitrine", ativos.length],
-    ["Estoque baixo", baixo.length],
+    ["Itens com estoque baixo", baixo.length],
+    ["Cupons ativos", cuponsAtivos],
     ["Valor em estoque", money(valorEstoque)],
   ].map(([t, v, c]) => `<div class="stat ${c || ""}"><small>${t}</small><strong>${v}</strong></div>`).join("");
 
-  $("#lista-baixo").innerHTML = baixo.slice(0, 8)
+  $("#lista-baixo").innerHTML = baixo.slice(0, 10)
     .map((p) => `<div class="lin"><span>${esc(p.nome)}</span><b class="${p.estoque ? "amb" : "verm"}">${Number(p.estoque) || 0} un.</b></div>`)
     .join("") || `<p class="vazio-adm">Estoque em dia 👍</p>`;
 
@@ -212,10 +246,91 @@ async function resolverImagem(valor) {
   return r.url;
 }
 
+/* ===== CATEGORIAS ===== */
+function preencherCategorias() {
+  const nomes = S.categorias.map((c) => c.nome);
+  const selProd = $("#p-categoria");
+  const atual = selProd.value;
+  selProd.innerHTML = `<option value="">Sem categoria</option>` + nomes.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+  if (nomes.includes(atual)) selProd.value = atual;
+
+  const filtro = $("#filtro-prod-cat");
+  const f = filtro.value;
+  filtro.innerHTML = `<option value="">Todas as categorias</option>` + nomes.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+  if (nomes.includes(f)) filtro.value = f;
+}
+
+function renderCategorias() {
+  $("#tb-categorias").innerHTML = S.categorias.map((c) => {
+    const n = S.produtos.filter((p) => p.categoria === c.nome).length;
+    return `<tr data-id="${esc(c.id)}">
+      <td><input class="inp-tab" data-k="nome" maxlength="40" value="${esc(c.nome)}" aria-label="Nome"></td>
+      <td><input class="inp-tab curto" data-k="ordem" type="number" step="1" value="${Number(c.ordem) || 0}" aria-label="Ordem"></td>
+      <td>${n} ${n === 1 ? "produto" : "produtos"}</td>
+      <td class="acoes"><button data-a="salvar-cat">Salvar</button><button data-a="excluir-cat" class="perigo">Excluir</button></td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="4" class="vazio-adm">Nenhuma categoria. Crie a primeira acima.</td></tr>`;
+}
+
+$("#form-categoria").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const nome = limpar($("#cat-nome").value, 40);
+  if (nome.length < 2) return toast("Digite o nome da categoria.", "erro");
+  try {
+    await chamar("/api/categorias", { metodo: "POST", dados: { nome, ordem: Math.trunc(Number($("#cat-ordem").value) || 0) } });
+    $("#cat-nome").value = "";
+    toast(`Categoria “${nome}” criada.`);
+    await recarregar("categorias");
+  } catch (err) {
+    toast(err.message, "erro");
+  }
+});
+
+$("#tb-categorias").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-a]");
+  if (!b) return;
+  const tr = b.closest("tr");
+  const c = S.categorias.find((x) => x.id === tr.dataset.id);
+  if (!c) return;
+  const url = `/api/categorias?id=${encodeURIComponent(c.id)}`;
+  try {
+    if (b.dataset.a === "salvar-cat") {
+      const nome = limpar(tr.querySelector("[data-k=nome]").value, 40);
+      const ordem = Math.trunc(Number(tr.querySelector("[data-k=ordem]").value) || 0);
+      if (nome.length < 2) return toast("O nome precisa ter pelo menos 2 letras.", "erro");
+      await chamar(url, { metodo: "PUT", dados: { nome, ordem } });
+      toast("Categoria salva.");
+      await recarregar("categorias", "produtos");
+    }
+    if (b.dataset.a === "excluir-cat") {
+      const n = S.produtos.filter((p) => p.categoria === c.nome).length;
+      const aviso = n ? `\n\n${n} produto(s) ficarão "sem categoria" (não serão apagados).` : "";
+      if (!confirm(`Excluir a categoria “${c.nome}”?${aviso}`)) return;
+      await chamar(url, { metodo: "DELETE" });
+      toast("Categoria excluída.");
+      await recarregar("categorias", "produtos");
+    }
+  } catch (err) {
+    toast(err.message, "erro");
+  }
+});
+
+// Criar categoria rápida direto do formulário de produto
+$("#p-nova-cat").addEventListener("click", async () => {
+  const nome = limpar(prompt("Nome da nova categoria (ex.: Perfumaria):") || "", 40);
+  if (!nome) return;
+  if (nome.length < 2) return toast("O nome precisa ter pelo menos 2 letras.", "erro");
+  try {
+    await chamar("/api/categorias", { metodo: "POST", dados: { nome, ordem: S.categorias.length + 1 } });
+    await recarregar("categorias");
+    $("#p-categoria").value = nome;
+    toast(`Categoria “${nome}” criada.`);
+  } catch (err) {
+    toast(err.message, "erro");
+  }
+});
+
 /* ===== PRODUTOS ===== */
-$("#p-categoria").innerHTML = CATEGORIAS.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
-$("#filtro-prod-cat").innerHTML = `<option value="">Todas as categorias</option>` +
-  CATEGORIAS.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
 $("#busca-prod").addEventListener("input", renderProdutos);
 $("#filtro-prod-cat").addEventListener("change", renderProdutos);
 $("#novo-produto").addEventListener("click", () => abrirProdutoForm());
@@ -227,16 +342,22 @@ function renderProdutos() {
   $("#tb-produtos").innerHTML = lista.map((p) => {
     const img = safeImg(p.imagem);
     const est = Number(p.estoque) || 0;
+    const estoqueHtml = temVar(p)
+      ? `<div class="estq-var ${est <= 2 ? "baixo" : ""}"><b>${est} un.</b>
+           <span class="bolinhas">${p.variacoes.map((v) => `<i data-cor="${esc(v.cor)}" title="${esc(v.nome)}: ${v.estoque} un."></i>`).join("")}</span>
+           <small>${p.variacoes.length} ${p.variacoes.length === 1 ? "cor" : "cores"}</small></div>`
+      : `<div class="estq ${est <= 2 ? "baixo" : ""}"><button data-a="menos" aria-label="Diminuir">−</button><span>${est}</span><button data-a="mais" aria-label="Aumentar">+</button></div>`;
     return `<tr data-id="${esc(p.id)}">
       <td><div class="thumb">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ""}</div></td>
       <td><strong>${esc(p.nome)}</strong><small>${esc(p.marca || "")}${p.destaque ? ` · <b class="mini">Destaque</b>` : ""}</small></td>
       <td>${esc(p.categoria || "—")}</td>
       <td>${temPromo(p) ? `<s>${money(p.preco)}</s><br>` : ""}<b>${money(precoFinal(p))}</b></td>
-      <td><div class="estq ${est <= 2 ? "baixo" : ""}"><button data-a="menos" aria-label="Diminuir">−</button><span>${est}</span><button data-a="mais" aria-label="Aumentar">+</button></div></td>
+      <td>${estoqueHtml}</td>
       <td><button class="pill ${p.ativo ? "on" : ""}" data-a="ativo">${p.ativo ? "Na vitrine" : "Oculto"}</button></td>
       <td class="acoes"><button data-a="editar">Editar</button><button data-a="excluir" class="perigo">Excluir</button></td>
     </tr>`;
   }).join("") || `<tr><td colspan="7" class="vazio-adm">Nenhum produto. Clique em “+ Novo produto”.</td></tr>`;
+  pintarCores($("#tb-produtos"));
 }
 
 $("#tb-produtos").addEventListener("click", async (e) => {
@@ -263,18 +384,77 @@ $("#tb-produtos").addEventListener("click", async (e) => {
   }
 });
 
+/* ----- Cores / opções no formulário ----- */
+function renderVars() {
+  $("#var-lista").innerHTML = S.vars.map((v, i) => `<div class="var-linha" data-i="${i}">
+      <input type="color" data-k="cor" value="${corValida(v.cor) ? v.cor : "#18c1c7"}" aria-label="Cor" ${v.cor ? "" : "disabled"}>
+      <input data-k="nome" maxlength="30" placeholder="Nome (ex.: Preta, 128GB)" value="${esc(v.nome)}" aria-label="Nome da cor/opção">
+      <input data-k="estoque" type="number" min="0" step="1" value="${Number(v.estoque) || 0}" aria-label="Quantidade">
+      <label class="sem-cor-check"><input type="checkbox" data-k="semcor" ${v.cor ? "" : "checked"}> sem cor</label>
+      <button type="button" class="var-rem" data-rem aria-label="Remover">×</button>
+    </div>`).join("");
+  atualizarTotalVar();
+}
+
+function atualizarTotalVar() {
+  const tem = S.vars.length > 0;
+  const total = S.vars.reduce((s, v) => s + (Number(v.estoque) || 0), 0);
+  const est = $("#p-estoque");
+  est.disabled = tem;
+  if (tem) est.value = total;
+  $("#var-total").hidden = !tem;
+  $("#var-total").textContent = `Estoque total: ${total} un. (soma das cores)`;
+}
+
+$("#var-add").addEventListener("click", () => {
+  if (S.vars.length >= 30) return toast("Máximo de 30 cores/opções.", "erro");
+  S.vars.push({ id: null, nome: "", cor: "#18c1c7", estoque: 1 });
+  renderVars();
+  $$("#var-lista [data-k=nome]").pop()?.focus();
+});
+
+$("#var-lista").addEventListener("input", (e) => {
+  const linha = e.target.closest("[data-i]");
+  if (!linha) return;
+  const v = S.vars[Number(linha.dataset.i)];
+  const k = e.target.dataset.k;
+  if (k === "nome") v.nome = e.target.value;
+  if (k === "cor") v.cor = e.target.value;
+  if (k === "estoque") v.estoque = e.target.value === "" ? 0 : Number(e.target.value);
+  atualizarTotalVar();
+});
+
+$("#var-lista").addEventListener("change", (e) => {
+  if (e.target.dataset.k !== "semcor") return;
+  const linha = e.target.closest("[data-i]");
+  const v = S.vars[Number(linha.dataset.i)];
+  const corInp = linha.querySelector("[data-k=cor]");
+  v.cor = e.target.checked ? "" : corInp.value;
+  corInp.disabled = e.target.checked;
+});
+
+$("#var-lista").addEventListener("click", (e) => {
+  if (!e.target.closest("[data-rem]")) return;
+  S.vars.splice(Number(e.target.closest("[data-i]").dataset.i), 1);
+  renderVars();
+});
+
 function abrirProdutoForm(p = null) {
   $("#dlg-produto-titulo").textContent = p ? "Editar produto" : "Novo produto";
   $("#p-id").value = p?.id || "";
   $("#p-nome").value = p?.nome || "";
   $("#p-marca").value = p?.marca || "";
-  $("#p-categoria").value = CATEGORIAS.includes(p?.categoria) ? p.categoria : CATEGORIAS[0];
+  preencherCategorias();
+  const nomes = S.categorias.map((c) => c.nome);
+  $("#p-categoria").value = p && nomes.includes(p.categoria) ? p.categoria : "";
   $("#p-preco").value = p?.preco ?? "";
   $("#p-promo").value = p?.precoPromo || "";
   $("#p-estoque").value = p?.estoque ?? 1;
   $("#p-desc").value = p?.descricao || "";
   $("#p-destaque").checked = !!p?.destaque;
   $("#p-ativo").checked = p ? !!p.ativo : true;
+  S.vars = (p?.variacoes || []).map((v) => ({ id: v.id, nome: v.nome, cor: v.cor || "", estoque: v.estoque }));
+  renderVars();
   const img = p?.imagem || "";
   $("#p-imagem").value = img;
   $("#p-url").value = img.startsWith("https:") ? img : "";
@@ -293,7 +473,18 @@ $("#form-produto").addEventListener("submit", async (e) => {
   if (nome.length < 2) return toast("Informe o nome do produto.", "erro");
   if (precoTxt === "" || !(preco >= 0)) return toast("Preço inválido.", "erro");
   if (promo > 0 && promo >= preco) return toast("O preço promocional deve ser menor que o preço normal.", "erro");
-  if (!Number.isInteger(estoque) || estoque < 0) return toast("Estoque deve ser um número inteiro.", "erro");
+
+  const variacoes = S.vars.map((v) => ({
+    id: v.id || null,
+    nome: limpar(v.nome, 30),
+    cor: corValida(v.cor) ? v.cor : "",
+    estoque: Number(v.estoque),
+  }));
+  for (const [i, v] of variacoes.entries()) {
+    if (!v.nome) return toast(`Dê um nome para a cor/opção ${i + 1}.`, "erro");
+    if (!Number.isInteger(v.estoque) || v.estoque < 0) return toast(`Quantidade inválida em “${v.nome}”.`, "erro");
+  }
+  if (!variacoes.length && (!Number.isInteger(estoque) || estoque < 0)) return toast("Estoque deve ser um número inteiro.", "erro");
 
   const btn = $("#p-salvar");
   btn.disabled = true;
@@ -305,21 +496,126 @@ $("#form-produto").addEventListener("submit", async (e) => {
       marca: limpar($("#p-marca").value, 40),
       categoria: $("#p-categoria").value,
       descricao: String($("#p-desc").value).trim().slice(0, 1500),
-      preco, precoPromo: promo, estoque,
+      preco, precoPromo: promo,
+      estoque: variacoes.length ? 0 : estoque,
       destaque: $("#p-destaque").checked,
       ativo: $("#p-ativo").checked,
       imagem,
+      variacoes,
     };
     if (id) await chamar(`/api/produtos?id=${encodeURIComponent(id)}`, { metodo: "PUT", dados });
     else await chamar("/api/produtos", { metodo: "POST", dados });
     $("#dlg-produto").close();
     toast("Produto salvo!");
-    await recarregar("produtos");
+    await recarregar("produtos", "categorias");
   } catch (err) {
     toast(err.message, "erro");
   } finally {
     btn.disabled = false;
     btn.textContent = "Salvar produto";
+  }
+});
+
+/* ===== CUPONS ===== */
+$("#novo-cupom").addEventListener("click", () => abrirCupomForm());
+$("#c-tipo").addEventListener("change", ajustarRotuloCupom);
+$("#c-codigo").addEventListener("input", (e) => {
+  e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+});
+
+function ajustarRotuloCupom() {
+  $("#c-valor-rotulo").textContent = $("#c-tipo").value === "valor" ? "Desconto (R$) *" : "Desconto (%) *";
+}
+
+function textoDesconto(c) {
+  return c.tipo === "percentual" ? `${String(c.valor).replace(".", ",")}%` : money(c.valor);
+}
+
+function renderCupons() {
+  const hoje = new Date().toISOString().slice(0, 10);
+  $("#tb-cupons").innerHTML = S.cupons.map((c) => {
+    const vencido = c.validade && c.validade < hoje;
+    const esgotado = c.usosMax && c.usos >= c.usosMax;
+    return `<tr data-id="${esc(c.id)}">
+      <td><span class="codigo-cupom">${esc(c.codigo)}</span></td>
+      <td><b>${textoDesconto(c)}</b></td>
+      <td>${c.produtoId ? esc(c.produtoNome || "Produto removido") : "Loja toda"}</td>
+      <td>${Number(c.minimo) > 0 ? money(c.minimo) : "—"}</td>
+      <td class="${vencido ? "verm" : ""}">${dataCurta(c.validade)}${vencido ? " (vencido)" : ""}</td>
+      <td class="${esgotado ? "verm" : ""}">${c.usos}${c.usosMax ? ` / ${c.usosMax}` : ""}</td>
+      <td><button class="pill ${c.ativo ? "on" : ""}" data-a="ativo-cupom">${c.ativo ? "Ativo" : "Pausado"}</button></td>
+      <td class="acoes"><button data-a="editar-cupom">Editar</button><button data-a="excluir-cupom" class="perigo">Excluir</button></td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="8" class="vazio-adm">Nenhum cupom. Clique em “+ Novo cupom”.</td></tr>`;
+}
+
+function abrirCupomForm(c = null) {
+  $("#dlg-cupom-titulo").textContent = c ? "Editar cupom" : "Novo cupom";
+  $("#c-id").value = c?.id || "";
+  $("#c-codigo").value = c?.codigo || "";
+  $("#c-tipo").value = c?.tipo || "percentual";
+  $("#c-valor").value = c?.valor ?? "";
+  $("#c-produto").innerHTML = `<option value="">Loja toda (todos os produtos)</option>` +
+    S.produtos.map((p) => `<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join("");
+  $("#c-produto").value = c?.produtoId || "";
+  $("#c-minimo").value = Number(c?.minimo) > 0 ? c.minimo : "";
+  $("#c-validade").value = c?.validade || "";
+  $("#c-usos").value = c?.usosMax || "";
+  $("#c-ativo").checked = c ? !!c.ativo : true;
+  ajustarRotuloCupom();
+  $("#dlg-cupom").showModal();
+}
+
+$("#form-cupom").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const id = $("#c-id").value;
+  const codigo = $("#c-codigo").value.trim().toUpperCase();
+  const tipo = $("#c-tipo").value;
+  const valor = arred($("#c-valor").value);
+  if (!/^[A-Z0-9_-]{3,20}$/.test(codigo)) return toast("Código: de 3 a 20 letras ou números, sem espaço.", "erro");
+  if (!(valor > 0)) return toast("Informe o valor do desconto.", "erro");
+  if (tipo === "percentual" && valor > 100) return toast("O desconto em % não pode passar de 100.", "erro");
+
+  const dados = {
+    codigo, tipo, valor,
+    produtoId: $("#c-produto").value || null,
+    minimo: $("#c-minimo").value ? arred($("#c-minimo").value) : 0,
+    validade: $("#c-validade").value || null,
+    usosMax: $("#c-usos").value ? Math.trunc(Number($("#c-usos").value)) : null,
+    ativo: $("#c-ativo").checked,
+  };
+  const btn = $("#c-salvar");
+  btn.disabled = true;
+  try {
+    if (id) await chamar(`/api/cupons?id=${encodeURIComponent(id)}`, { metodo: "PUT", dados });
+    else await chamar("/api/cupons", { metodo: "POST", dados });
+    $("#dlg-cupom").close();
+    toast(`Cupom ${codigo} salvo!`);
+    await recarregar("cupons");
+  } catch (err) {
+    toast(err.message, "erro");
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+$("#tb-cupons").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-a]");
+  if (!b) return;
+  const c = S.cupons.find((x) => x.id === b.closest("tr")?.dataset.id);
+  if (!c) return;
+  const url = `/api/cupons?id=${encodeURIComponent(c.id)}`;
+  try {
+    if (b.dataset.a === "editar-cupom") return abrirCupomForm(c);
+    if (b.dataset.a === "ativo-cupom") await chamar(url, { metodo: "PATCH", dados: { ativo: !c.ativo } });
+    if (b.dataset.a === "excluir-cupom") {
+      if (!confirm(`Excluir o cupom ${c.codigo}?`)) return;
+      await chamar(url, { metodo: "DELETE" });
+      toast("Cupom excluído.");
+    }
+    await recarregar("cupons");
+  } catch (err) {
+    toast(err.message, "erro");
   }
 });
 
@@ -424,20 +720,24 @@ function cardPedido(p) {
   const nome = p.clienteNome || "Cliente removido";
   const itens = (p.itens || []).map((i) => {
     const prod = S.produtos.find((x) => x.id === i.produtoId);
+    let estAtual = prod ? prod.estoque : null;
+    if (prod && i.variacaoId && temVar(prod)) estAtual = prod.variacoes.find((v) => v.id === i.variacaoId)?.estoque ?? 0;
     const alerta = !prod
       ? `<em class="alerta">produto removido</em>`
-      : (prod.estoque < i.qtd && !p.estoqueBaixado) ? `<em class="alerta">estoque atual: ${prod.estoque}</em>` : "";
-    return `<li><span>${Number(i.qtd)}× ${esc(i.nome)}</span><span>${money(i.preco * i.qtd)}${alerta}</span></li>`;
+      : (estAtual < i.qtd && !p.estoqueBaixado) ? `<em class="alerta">estoque atual: ${estAtual}</em>` : "";
+    return `<li><span>${Number(i.qtd)}× ${esc(i.nome)}${i.variacao ? ` <b class="var-nome">${esc(i.variacao)}</b>` : ""}</span><span>${money(i.preco * i.qtd)}${alerta}</span></li>`;
   }).join("");
   const zap = p.clienteTelefone
     ? `<a href="${esc(linkZap(p.clienteTelefone, `Olá, ${nome.split(" ")[0]}! Aqui é da Juarez Cell, sobre sua reserva ${p.codigo}: `))}" target="_blank" rel="noopener">WhatsApp ${esc(fmtTel(p.clienteTelefone))} ↗</a>`
     : "";
+  const temDesc = Number(p.desconto) > 0;
   return `<article class="ped st-${esc(p.status)}" data-id="${esc(p.codigo)}">
     <header><div><strong>${esc(p.codigo)}</strong><small>${esc(dataBR(p.criadoEm))}</small></div><span class="st">${esc(STATUS_PEDIDO[p.status] || p.status)}</span></header>
     <div class="ped-cli"><b>${esc(nome)}</b>${zap}</div>
     <p class="ped-info">${p.entrega === "entrega" ? `Entrega: ${esc(p.endereco)}` : "Retirada na loja"} · ${esc(PAGAMENTOS[p.pagamento] || "")}${p.clienteEmail ? ` · ${esc(p.clienteEmail)}` : ""}</p>
     ${p.obs ? `<p class="ped-obs">“${esc(p.obs)}”</p>` : ""}
     <ul class="ped-itens">${itens}</ul>
+    ${temDesc ? `<div class="ped-desc"><span>Subtotal ${money(p.subtotal)}</span><span>Cupom <b>${esc(p.cupom)}</b>: -${money(p.desconto)}</span></div>` : ""}
     <div class="ped-total"><span>Total (calculado pelo servidor)</span><strong>${money(p.total)}</strong></div>
     <footer>
       <select data-a="status" aria-label="Status">${FLUXO_P.map((s) => `<option value="${s}" ${s === p.status ? "selected" : ""}>${STATUS_PEDIDO[s]}</option>`).join("")}</select>
@@ -497,7 +797,7 @@ function renderEncomendas(forcar = false) {
   $("#filtro-enc").innerHTML = ["abertas", ...FLUXO_E, "todos"].map((s) => {
     const n = s === "todos" ? S.encomendas.length
       : s === "abertas" ? S.encomendas.filter(abertas).length
-      : S.encomendas.filter((e) => e.status === s).length;
+        : S.encomendas.filter((e) => e.status === s).length;
     const rot = s === "todos" ? "Todas" : s === "abertas" ? "Em aberto" : STATUS_ENCOMENDA[s];
     return `<button data-f="${s}" class="${s === f ? "ativo" : ""}">${rot}<em>${n}</em></button>`;
   }).join("");

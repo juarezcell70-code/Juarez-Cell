@@ -1,220 +1,314 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Juarez Cell · Celulares e Acessórios</title>
-<meta name="description" content="Juarez Cell: celulares, capinhas, películas, carregadores, fones e acessórios. Reserve online e retire na loja.">
-<meta name="theme-color" content="#0b0e10">
-<link rel="icon" href="img/logo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="css/style.css">
-<script type="module" src="js/loja.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Juarez Cell · Celulares e Acessórios</title>
+  <meta name="description"
+    content="Juarez Cell: celulares, capinhas, películas, carregadores, fones e acessórios. Reserve online e retire na loja.">
+  <meta name="theme-color" content="#0b0e10">
+  <link rel="icon" href="img/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/loja.js"></script>
 </head>
+
 <body class="travado">
 
-<!-- ENTRADA -->
-<div id="intro" class="intro" aria-hidden="true">
-  <div class="intro-stage">
-    <span class="intro-orbit"></span><span class="intro-orbit o2"></span>
-    <img src="img/logo.png" alt="" class="intro-logo">
-  </div>
-  <p class="intro-tag">Celulares <em>&amp;</em> Acessórios</p>
-  <div class="intro-bar"><i></i></div>
-</div>
-
-<!-- TOPO -->
-<header class="topo" id="topo">
-  <div class="wrap topo-in">
-    <a href="#inicio" class="marca"><img src="img/logo.png" alt="Juarez Cell"></a>
-    <nav class="menu" id="menu">
-      <a href="#categorias">Categorias</a>
-      <a href="#ofertas">Ofertas</a>
-      <a href="#catalogo">Produtos</a>
-      <a href="#encomenda">Encomendar</a>
-      <a href="#novidades">Novidades</a>
-    </nav>
-    <div class="topo-acoes">
-      <label class="busca">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="busca" type="search" placeholder="Buscar produto..." maxlength="60" autocomplete="off">
-      </label>
-
-      <!-- Só aparece para o administrador -->
-      <a class="btn-admin" id="btn-admin" href="admin.html" hidden>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v5c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V7l8-4Z"/><path d="m9 12 2 2 4-4"/></svg>
-        <span>Painel</span>
-      </a>
-
-      <button class="btn-conta" id="btn-conta" data-abrir-conta="login" aria-label="Minha conta">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
-        <span>Entrar</span>
-      </button>
-      <button class="btn-sacola" id="abrir-sacola" aria-label="Abrir sacola">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
-        <span id="qtd-sacola">0</span>
-      </button>
-      <button class="btn-menu" id="btn-menu" aria-label="Menu"><span></span><span></span><span></span></button>
+  <!-- ENTRADA -->
+  <div id="intro" class="intro" aria-hidden="true">
+    <div class="intro-stage">
+      <span class="intro-orbit"></span><span class="intro-orbit o2"></span>
+      <img src="img/logo.png" alt="" class="intro-logo">
     </div>
-  </div>
-</header>
-
-<main id="inicio">
-  <!-- BANNERS -->
-  <section class="hero wrap">
-    <div class="carrossel" id="carrossel">
-      <div class="slides" id="slides"></div>
-      <button class="car-nav prev" id="car-prev" aria-label="Anterior">‹</button>
-      <button class="car-nav next" id="car-next" aria-label="Próximo">›</button>
-      <div class="dots" id="dots"></div>
-    </div>
-  </section>
-
-  <!-- FAIXA -->
-  <div class="faixa" aria-hidden="true">
-    <div class="faixa-trilho">
-      <span>Reserve online</span><span>Retire na loja</span><span>Garantia</span><span>Pix e cartão</span><span>Encomenda sob pedido</span><span>Atendimento no WhatsApp</span>
-      <span>Reserve online</span><span>Retire na loja</span><span>Garantia</span><span>Pix e cartão</span><span>Encomenda sob pedido</span><span>Atendimento no WhatsApp</span>
-    </div>
+    <p class="intro-tag">Celulares <em>&amp;</em> Acessórios</p>
+    <div class="intro-bar"><i></i></div>
   </div>
 
-  <!-- CATEGORIAS -->
-  <section class="sec wrap" id="categorias">
-    <div class="sec-head reveal"><span class="eyebrow">Navegue</span><h2>Categorias</h2></div>
-    <div class="chips" id="chips"></div>
-  </section>
+  <!-- TOPO -->
+  <header class="topo" id="topo">
+    <div class="wrap topo-in">
+      <a href="#inicio" class="marca"><img src="img/logo.png" alt="Juarez Cell"></a>
+      <nav class="menu" id="menu">
+        <a href="#categorias">Categorias</a>
+        <a href="#ofertas">Ofertas</a>
+        <a href="#catalogo">Produtos</a>
+        <a href="#encomenda">Encomendar</a>
+        <a href="#novidades">Novidades</a>
+      </nav>
+      <div class="topo-acoes">
+        <label class="busca">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <input id="busca" type="search" placeholder="Buscar produto..." maxlength="60" autocomplete="off">
+        </label>
 
-  <!-- DESTAQUES -->
-  <section class="sec wrap" id="destaques-sec">
-    <div class="sec-head row reveal">
-      <div><span class="eyebrow">Selecionados</span><h2>Destaques da loja</h2></div>
-      <div class="setas"><button data-rolar="destaques" data-dir="-1" aria-label="Voltar">‹</button><button data-rolar="destaques" data-dir="1" aria-label="Avançar">›</button></div>
+        <!-- Só aparece para o administrador -->
+        <a class="btn-admin" id="btn-admin" href="admin.html" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 3l8 4v5c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V7l8-4Z" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+          <span>Painel</span>
+        </a>
+
+        <button class="btn-conta" id="btn-conta" data-abrir-conta="login" aria-label="Minha conta">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21a8 8 0 0 1 16 0" />
+          </svg>
+          <span>Entrar</span>
+        </button>
+        <button class="btn-sacola" id="abrir-sacola" aria-label="Abrir sacola">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 7h12l-1 13H7L6 7Z" />
+            <path d="M9 7a3 3 0 0 1 6 0" />
+          </svg>
+          <span id="qtd-sacola">0</span>
+        </button>
+        <button class="btn-menu" id="btn-menu" aria-label="Menu"><span></span><span></span><span></span></button>
+      </div>
     </div>
-    <div class="trilho" id="destaques"></div>
-  </section>
+  </header>
 
-  <!-- OFERTAS -->
-  <section class="sec sec-escura" id="ofertas">
-    <div class="wrap">
+  <main id="inicio">
+    <!-- BANNERS -->
+    <section class="hero wrap">
+      <div class="carrossel" id="carrossel">
+        <div class="slides" id="slides"></div>
+        <button class="car-nav prev" id="car-prev" aria-label="Anterior">‹</button>
+        <button class="car-nav next" id="car-next" aria-label="Próximo">›</button>
+        <div class="dots" id="dots"></div>
+      </div>
+    </section>
+
+    <!-- FAIXA -->
+    <div class="faixa" aria-hidden="true">
+      <div class="faixa-trilho">
+        <span>Reserve online</span><span>Retire na loja</span><span>Garantia</span><span>Pix e
+          cartão</span><span>Encomenda sob pedido</span><span>Atendimento no WhatsApp</span>
+        <span>Reserve online</span><span>Retire na loja</span><span>Garantia</span><span>Pix e
+          cartão</span><span>Encomenda sob pedido</span><span>Atendimento no WhatsApp</span>
+      </div>
+    </div>
+
+    <!-- CATEGORIAS -->
+    <section class="sec wrap" id="categorias">
+      <div class="sec-head reveal"><span class="eyebrow">Navegue</span>
+        <h2>Categorias</h2>
+      </div>
+      <div class="chips" id="chips"></div>
+    </section>
+
+    <!-- DESTAQUES -->
+    <section class="sec wrap" id="destaques-sec">
       <div class="sec-head row reveal">
-        <div><span class="eyebrow">Preço baixo</span><h2>Ofertas imperdíveis</h2></div>
-        <div class="setas"><button data-rolar="lista-ofertas" data-dir="-1" aria-label="Voltar">‹</button><button data-rolar="lista-ofertas" data-dir="1" aria-label="Avançar">›</button></div>
+        <div><span class="eyebrow">Selecionados</span>
+          <h2>Destaques da loja</h2>
+        </div>
+        <div class="setas"><button data-rolar="destaques" data-dir="-1" aria-label="Voltar">‹</button><button
+            data-rolar="destaques" data-dir="1" aria-label="Avançar">›</button></div>
       </div>
-      <div class="trilho" id="lista-ofertas"></div>
-    </div>
-  </section>
+      <div class="trilho" id="destaques"></div>
+    </section>
 
-  <!-- CATÁLOGO -->
-  <section class="sec wrap" id="catalogo">
-    <div class="sec-head reveal"><span class="eyebrow">Vitrine completa</span><h2>Todos os produtos</h2></div>
-    <div class="filtros">
-      <input id="busca2" class="inp" type="search" placeholder="Buscar..." maxlength="60" autocomplete="off">
-      <select id="filtro-cat" class="sel" aria-label="Categoria"></select>
-      <select id="ordem" class="sel" aria-label="Ordenar">
-        <option value="relevancia">Mais relevantes</option>
-        <option value="menor">Menor preço</option>
-        <option value="maior">Maior preço</option>
-        <option value="nome">Nome (A-Z)</option>
-      </select>
-      <span class="contagem" id="contagem"></span>
-    </div>
-    <div class="grade" id="grade"></div>
-    <p class="vazio" id="vazio" hidden>Nenhum produto encontrado. <a href="#encomenda">Peça que a gente encomenda!</a></p>
-  </section>
-
-  <!-- ENCOMENDA -->
-  <section class="encomenda" id="encomenda">
-    <div class="wrap enc-in">
-      <div class="enc-texto reveal">
-        <span class="eyebrow">Não achou na loja?</span>
-        <h2>A gente <em>encomenda</em> para você</h2>
-        <p>Diga o produto que você procura. A Juarez Cell faz a cotação, confirma o valor com você e faz o pedido.</p>
-        <ol class="passos">
-          <li><div><b>Você faz o pedido</b><span>Informe produto, modelo e cor.</span></div></li>
-          <li><div><b>A loja cota e confirma</b><span>Você recebe valor e prazo no WhatsApp.</span></div></li>
-          <li><div><b>Chegou? É só retirar</b><span>Acompanhe tudo em Minha conta.</span></div></li>
-        </ol>
-      </div>
-      <div class="reveal">
-        <form id="form-encomenda" class="form-card" novalidate>
-          <h3>Solicitar encomenda</h3>
-          <label class="campo full">Produto desejado *<input name="produto" maxlength="120" placeholder="Ex.: Capinha iPhone 15 Pro" required></label>
-          <label class="campo">Modelo / cor / detalhes<input name="detalhes" maxlength="200" placeholder="Ex.: preta, antichoque"></label>
-          <label class="campo">Quantidade *<input name="qtd" type="number" min="1" max="50" value="1" required></label>
-          <label class="campo full">Observação<textarea name="obs" maxlength="500" rows="3"></textarea></label>
-          <p class="reserva-quem" id="enc-quem"></p>
-          <button class="btn btn-teal" type="submit">Enviar pedido de encomenda</button>
-          <p class="nota">Sem compromisso: você só paga depois de confirmar o valor.</p>
-        </form>
-        <div id="enc-ok" class="form-card ok-box" hidden></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- NOVIDADES -->
-  <section class="sec wrap novidades" id="novidades">
-    <div class="nov-card reveal">
-      <div>
-        <span class="eyebrow">Clube Juarez Cell</span>
-        <h2>Receba lançamentos e ofertas primeiro</h2>
-        <p>Crie sua conta grátis, acompanhe seus pedidos e fique por dentro das novidades da loja.</p>
-      </div>
-      <button class="btn btn-ink" data-abrir-conta="cadastro">Criar minha conta</button>
-    </div>
-  </section>
-</main>
-
-<!-- RODAPÉ -->
-<footer class="rodape">
-  <div class="wrap rod-grid">
-    <div>
-      <div class="rod-marca">JUAREZ <b>CELL</b></div>
-      <p class="rod-desc">Celulares, acessórios e assistência técnica. Reserve pelo site e retire na loja.</p>
-    </div>
-    <div><h4>Loja</h4><ul><li data-info="endereco"></li><li data-info="horario"></li></ul></div>
-    <div><h4>Contato</h4><ul><li><a data-zap href="#">WhatsApp</a></li><li><a data-insta href="#" target="_blank" rel="noopener">Instagram</a></li></ul></div>
-    <div><h4>Navegação</h4><ul><li><a href="#catalogo">Produtos</a></li><li><a href="#encomenda">Encomendar</a></li><li><button class="link-rod" data-abrir-conta="login">Minha conta</button></li></ul></div>
-  </div>
-  <div class="wrap rod-base"><span>© <span id="ano"></span> Juarez Cell. Todos os direitos reservados.</span><span>Preços e estoque sujeitos a alteração.</span></div>
-</footer>
-
-<a class="zap" data-zap href="#" aria-label="Falar no WhatsApp">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h16v12H9l-5 4V4Z"/><path d="M8 9h8M8 12h5"/></svg>
-</a>
-
-<!-- SACOLA -->
-<aside class="sacola" id="sacola" aria-hidden="true">
-  <div class="sacola-fundo" data-fechar-sacola></div>
-  <div class="sacola-painel" role="dialog" aria-label="Sacola de reserva">
-    <header><h3>Sua sacola de reserva</h3><button class="fechar" data-fechar-sacola aria-label="Fechar">×</button></header>
-    <div class="sacola-corpo" id="sacola-corpo">
-      <div id="sacola-itens"></div>
-      <div id="sacola-rodape" hidden>
-        <div class="total"><span>Total</span><strong id="sacola-total">R$ 0,00</strong></div>
-        <form id="form-reserva" novalidate>
-          <p class="reserva-quem" id="reserva-quem"></p>
-          <div class="opcoes">
-            <label><input type="radio" name="entrega" value="retirada" checked><span>Retirar na loja</span></label>
-            <label><input type="radio" name="entrega" value="entrega"><span>Entrega</span></label>
+    <!-- OFERTAS -->
+    <section class="sec sec-escura" id="ofertas">
+      <div class="wrap">
+        <div class="sec-head row reveal">
+          <div><span class="eyebrow">Preço baixo</span>
+            <h2>Ofertas imperdíveis</h2>
           </div>
-          <label class="campo full" id="campo-endereco" hidden>Endereço de entrega *<input name="endereco" maxlength="200" autocomplete="street-address"></label>
-          <label class="campo full">Forma de pagamento
-            <select name="pagamento"><option value="pix">Pix</option><option value="cartao">Cartão</option><option value="dinheiro">Dinheiro</option></select>
-          </label>
-          <label class="campo full">Observação<textarea name="obs" maxlength="500" rows="2"></textarea></label>
-          <button class="btn btn-teal full" type="submit">Confirmar reserva</button>
-          <p class="nota">A loja separa o produto e confirma com você pelo WhatsApp.</p>
-        </form>
+          <div class="setas"><button data-rolar="lista-ofertas" data-dir="-1" aria-label="Voltar">‹</button><button
+              data-rolar="lista-ofertas" data-dir="1" aria-label="Avançar">›</button></div>
+        </div>
+        <div class="trilho" id="lista-ofertas"></div>
+      </div>
+    </section>
+
+    <!-- CATÁLOGO -->
+    <section class="sec wrap" id="catalogo">
+      <div class="sec-head reveal"><span class="eyebrow">Vitrine completa</span>
+        <h2>Todos os produtos</h2>
+      </div>
+      <div class="filtros">
+        <input id="busca2" class="inp" type="search" placeholder="Buscar..." maxlength="60" autocomplete="off">
+        <select id="filtro-cat" class="sel" aria-label="Categoria"></select>
+        <select id="ordem" class="sel" aria-label="Ordenar">
+          <option value="relevancia">Mais relevantes</option>
+          <option value="menor">Menor preço</option>
+          <option value="maior">Maior preço</option>
+          <option value="nome">Nome (A-Z)</option>
+        </select>
+        <span class="contagem" id="contagem"></span>
+      </div>
+      <div class="grade" id="grade"></div>
+      <p class="vazio" id="vazio" hidden>Nenhum produto encontrado. <a href="#encomenda">Peça que a gente encomenda!</a>
+      </p>
+    </section>
+
+    <!-- ENCOMENDA -->
+    <section class="encomenda" id="encomenda">
+      <div class="wrap enc-in">
+        <div class="enc-texto reveal">
+          <span class="eyebrow">Não achou na loja?</span>
+          <h2>A gente <em>encomenda</em> para você</h2>
+          <p>Diga o produto que você procura. A Juarez Cell faz a cotação, confirma o valor com você e faz o pedido.</p>
+          <ol class="passos">
+            <li>
+              <div><b>Você faz o pedido</b><span>Informe produto, modelo e cor.</span></div>
+            </li>
+            <li>
+              <div><b>A loja cota e confirma</b><span>Você recebe valor e prazo no WhatsApp.</span></div>
+            </li>
+            <li>
+              <div><b>Chegou? É só retirar</b><span>Acompanhe tudo em Minha conta.</span></div>
+            </li>
+          </ol>
+        </div>
+        <div class="reveal">
+          <form id="form-encomenda" class="form-card" novalidate>
+            <h3>Solicitar encomenda</h3>
+            <label class="campo full">Produto desejado *<input name="produto" maxlength="120"
+                placeholder="Ex.: Capinha iPhone 15 Pro" required></label>
+            <label class="campo">Modelo / cor / detalhes<input name="detalhes" maxlength="200"
+                placeholder="Ex.: preta, antichoque"></label>
+            <label class="campo">Quantidade *<input name="qtd" type="number" min="1" max="50" value="1"
+                required></label>
+            <label class="campo full">Observação<textarea name="obs" maxlength="500" rows="3"></textarea></label>
+            <p class="reserva-quem" id="enc-quem"></p>
+            <button class="btn btn-teal" type="submit">Enviar pedido de encomenda</button>
+            <p class="nota">Sem compromisso: você só paga depois de confirmar o valor.</p>
+          </form>
+          <div id="enc-ok" class="form-card ok-box" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NOVIDADES -->
+    <section class="sec wrap novidades" id="novidades">
+      <div class="nov-card reveal">
+        <div>
+          <span class="eyebrow">Clube Juarez Cell</span>
+          <h2>Receba lançamentos e ofertas primeiro</h2>
+          <p>Crie sua conta grátis, acompanhe seus pedidos e fique por dentro das novidades e cupons da loja.</p>
+        </div>
+        <button class="btn btn-ink" data-abrir-conta="cadastro">Criar minha conta</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- RODAPÉ -->
+  <footer class="rodape">
+    <div class="wrap rod-grid">
+      <div>
+        <div class="rod-marca">JUAREZ <b>CELL</b></div>
+        <p class="rod-desc">Celulares, acessórios e assistência técnica. Reserve pelo site e retire na loja.</p>
+      </div>
+      <div>
+        <h4>Loja</h4>
+        <ul>
+          <li data-info="endereco"></li>
+          <li data-info="horario"></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contato</h4>
+        <ul>
+          <li><a data-zap href="#">WhatsApp</a></li>
+          <li><a data-insta href="#" target="_blank" rel="noopener">Instagram</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Navegação</h4>
+        <ul>
+          <li><a href="#catalogo">Produtos</a></li>
+          <li><a href="#encomenda">Encomendar</a></li>
+          <li><button class="link-rod" data-abrir-conta="login">Minha conta</button></li>
+        </ul>
       </div>
     </div>
-    <div id="sacola-ok" class="sacola-ok" hidden></div>
-  </div>
-</aside>
+    <div class="wrap rod-base"><span>© <span id="ano"></span> Juarez Cell. Todos os direitos
+        reservados.</span><span>Preços e estoque sujeitos a alteração.</span></div>
+  </footer>
 
-<dialog id="dlg-produto" class="dlg"><div id="dlg-produto-corpo"></div></dialog>
-<dialog id="dlg-conta" class="dlg dlg-conta"><div id="conta-corpo"></div></dialog>
-<div id="toasts" class="toasts"></div>
+  <a class="zap" data-zap href="#" aria-label="Falar no WhatsApp">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+      <path d="M4 4h16v12H9l-5 4V4Z" />
+      <path d="M8 9h8M8 12h5" />
+    </svg>
+  </a>
+
+  <!-- SACOLA -->
+  <aside class="sacola" id="sacola" aria-hidden="true">
+    <div class="sacola-fundo" data-fechar-sacola></div>
+    <div class="sacola-painel" role="dialog" aria-label="Sacola de reserva">
+      <header>
+        <h3>Sua sacola de reserva</h3><button class="fechar" data-fechar-sacola aria-label="Fechar">×</button>
+      </header>
+      <div class="sacola-corpo" id="sacola-corpo">
+        <div id="sacola-itens"></div>
+        <div id="sacola-rodape" hidden>
+
+          <!-- CUPOM -->
+          <div class="cupom-box">
+            <div class="cupom-linha" id="cupom-form">
+              <input id="cupom-codigo" placeholder="Tem cupom de desconto?" maxlength="20" autocomplete="off"
+                aria-label="Código do cupom">
+              <button type="button" class="btn btn-ink" id="cupom-aplicar">Aplicar</button>
+            </div>
+            <div class="cupom-ok" id="cupom-ok" hidden>
+              <span>🏷 Cupom <b id="cupom-nome"></b> aplicado</span>
+              <button type="button" id="cupom-remover">Remover</button>
+            </div>
+          </div>
+
+          <!-- RESUMO -->
+          <div class="resumo-sacola">
+            <div class="linha"><span>Subtotal</span><span id="sacola-subtotal">R$ 0,00</span></div>
+            <div class="linha desconto" id="linha-desconto" hidden><span>Desconto</span><span id="sacola-desconto">- R$
+                0,00</span></div>
+            <div class="total"><span>Total</span><strong id="sacola-total">R$ 0,00</strong></div>
+          </div>
+
+          <form id="form-reserva" novalidate>
+            <p class="reserva-quem" id="reserva-quem"></p>
+            <div class="opcoes">
+              <label><input type="radio" name="entrega" value="retirada" checked><span>Retirar na loja</span></label>
+              <label><input type="radio" name="entrega" value="entrega"><span>Entrega</span></label>
+            </div>
+            <label class="campo full" id="campo-endereco" hidden>Endereço de entrega *<input name="endereco"
+                maxlength="200" autocomplete="street-address"></label>
+            <label class="campo full">Forma de pagamento
+              <select name="pagamento">
+                <option value="pix">Pix</option>
+                <option value="cartao">Cartão</option>
+                <option value="dinheiro">Dinheiro</option>
+              </select>
+            </label>
+            <label class="campo full">Observação<textarea name="obs" maxlength="500" rows="2"></textarea></label>
+            <button class="btn btn-teal full" type="submit">Confirmar reserva</button>
+            <p class="nota">A loja separa o produto e confirma com você pelo WhatsApp.</p>
+          </form>
+        </div>
+      </div>
+      <div id="sacola-ok" class="sacola-ok" hidden></div>
+    </div>
+  </aside>
+
+  <dialog id="dlg-produto" class="dlg">
+    <div id="dlg-produto-corpo"></div>
+  </dialog>
+  <dialog id="dlg-conta" class="dlg dlg-conta">
+    <div id="conta-corpo"></div>
+  </dialog>
+  <div id="toasts" class="toasts"></div>
 </body>
+
 </html>
