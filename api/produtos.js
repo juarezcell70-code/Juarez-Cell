@@ -1,5 +1,6 @@
+import { ok } from "node:assert";
 import { sql, apagarImagemInterna } from "./_lib/db.js";
-import { rota, responder, falha, exigirAdmin, txt, txtLongo, urlImagem } from "./_lib/seguranca.js";
+import { rota, responder, falha, exigirAdmin, usuarioAtual, txt, txtLongo, urlImagem } from "./_lib/seguranca.js";
 
 const idDe = (req) => {
   const n = Number(req.query.id);
@@ -41,6 +42,12 @@ function valida(b) {
   if (!Number.isInteger(estoque) || estoque < 0 || estoque > 100000) return "Estoque inválido.";
   const imagem = urlImagem(b.imagem);
   if (imagem === null) return "Imagem inválida.";
+
+  // Lançamento exclusivo: data opcional (AAAA-MM-DD) para liberar a todos, à meia-noite de Belém
+  const lancamento = b.lancamento === true;
+  const dataLib = /^\d{4}-\d{2}-\d{2}$/.test(String(b.lancamentoAte || "")) ? b.lancamentoAte : null;
+  const lancamentoAte = lancamento && dataLib ? `${dataLib}T00:00:00-03:00` : null;
+
   return {
     nome,
     marca: txt(b.marca, 40),
@@ -53,18 +60,22 @@ function valida(b) {
     ativo: b.ativo !== false,
     imagem,
     variacoes,
+    lancamento,
+    lancamentoAte,
   };
 }
 
 export default rota({
   GET: async (req, res) => {
-    // Admin: todos os produtos (inclusive ocultos)
+    /* ---- Admin: todos os produtos ---- */
     if (req.query.todos === "1") {
       if (!(await exigirAdmin(req, res))) return;
       const r = await sql`SELECT p.id::text AS id, p.nome, p.marca, p.categoria, p.descricao,
           p.preco::float8 AS preco, p.preco_promo::float8 AS "precoPromo",
           CASE WHEN v.n > 0 THEN v.total ELSE p.estoque END AS estoque,
-          p.destaque, p.ativo, p.imagem, COALESCE(v.lista, '[]'::json) AS variacoes
+          p.destaque, p.ativo, p.imagem, COALESCE(v.lista, '[]'::json) AS variacoes,
+          p.lancamento, to_char(p.lancamento_ate AT TIME ZONE 'America/Belem', 'YYYY-MM-DD') AS "lancamentoAte",
+          (p.lancamento AND (p.lancamento_ate IS NULL OR p.lancamento_ate > now())) AS exclusivo
         FROM produtos p
         LEFT JOIN LATERAL (
           SELECT count(*)::int AS n, COALESCE(sum(estoque), 0)::int AS total,
@@ -75,31 +86,59 @@ export default rota({
       return responder(res, 200, r);
     }
 
-    // Público: só produtos visíveis
+    /* ---- Lançamentos exclusivos: só para quem está logado ---- */
+    if (req.query.lancamentos === "1") {
+      const u = await usuarioAtual(req);
+      if (!u) {
+        // Visitante: recebe apenas a QUANTIDADE, nunca os produtos
+        const r = await sql`SELECT count(*)::int AS total FROM produtos
+          WHERE ativo AND lancamento AND (lancamento_ate IS NULL OR lancamento_ate > now())`;
+        return responder(res, 200, { membro: false, total: r[0].total, produtos: [] });
+      }
+      const r = await sql`SELECT p.id::text AS id, p.nome, p.marca, p.categoria, p.descricao,
+          p.preco::float8 AS preco, p.preco_promo::float8 AS "precoPromo",
+          CASE WHEN v.n > 0 THEN v.total ELSE p.estoque END AS estoque,
+          p.destaque, p.imagem, COALESCE(v.lista, '[]'::json) AS variacoes,
+          true AS exclusivo, to_char(p.lancamento_ate AT TIME ZONE 'America/Belem', 'YYYY-MM-DD') AS "lancamentoAte"
+        FROM produtos p
+        LEFT JOIN LATERAL (
+          SELECT count(*)::int AS n, COALESCE(sum(estoque), 0)::int AS total,
+                 json_agg(json_build_object('id', id, 'nome', nome, 'cor', cor, 'estoque', estoque) ORDER BY ordem, id) AS lista
+            FROM produto_variacoes WHERE produto_id = p.id
+        ) v ON true
+        WHERE p.ativo AND p.lancamento AND (p.lancamento_ate IS NULL OR p.lancamento_ate > now())
+        ORDER BY p.atualizado_em DESC`;
+      return responder(res, 200, { membro: true, total: r.length, produtos: r });
+    }
+
+    /* ---- Público: vitrine normal (sem os exclusivos) ---- */
     const r = await sql`SELECT p.id::text AS id, p.nome, p.marca, p.categoria, p.descricao,
         p.preco::float8 AS preco, p.preco_promo::float8 AS "precoPromo",
         CASE WHEN v.n > 0 THEN v.total ELSE p.estoque END AS estoque,
-        p.destaque, p.imagem, COALESCE(v.lista, '[]'::json) AS variacoes
+        p.destaque, p.imagem, COALESCE(v.lista, '[]'::json) AS variacoes,
+        p.lancamento AS novidade
       FROM produtos p
       LEFT JOIN LATERAL (
         SELECT count(*)::int AS n, COALESCE(sum(estoque), 0)::int AS total,
                json_agg(json_build_object('id', id, 'nome', nome, 'cor', cor, 'estoque', estoque) ORDER BY ordem, id) AS lista
           FROM produto_variacoes WHERE produto_id = p.id
       ) v ON true
-      WHERE p.ativo
+      WHERE p.ativo AND NOT (p.lancamento AND (p.lancamento_ate IS NULL OR p.lancamento_ate > now()))
       ORDER BY p.nome`;
     res.setHeader("Cache-Control", "public, s-maxage=15, stale-while-revalidate=60");
     responder(res, 200, r);
   },
 
-  // Admin: criar produto
+  /* ---- Admin: criar produto ---- */
   POST: async (req, res) => {
     if (!(await exigirAdmin(req, res))) return;
     const d = valida(req.body || {});
     if (typeof d === "string") return falha(res, 400, d);
 
-    const r = await sql`INSERT INTO produtos (nome, marca, categoria, descricao, preco, preco_promo, estoque, destaque, ativo, imagem)
-      VALUES (${d.nome}, ${d.marca}, ${d.categoria}, ${d.descricao}, ${d.preco}, ${d.promo}, ${d.estoque}, ${d.destaque}, ${d.ativo}, ${d.imagem})
+    const r = await sql`INSERT INTO produtos (nome, marca, categoria, descricao, preco, preco_promo, estoque,
+        destaque, ativo, imagem, lancamento, lancamento_ate)
+      VALUES (${d.nome}, ${d.marca}, ${d.categoria}, ${d.descricao}, ${d.preco}, ${d.promo}, ${d.estoque},
+        ${d.destaque}, ${d.ativo}, ${d.imagem}, ${d.lancamento}, ${d.lancamentoAte}::timestamptz)
       RETURNING id`;
     const id = r[0].id;
     try {
@@ -114,7 +153,7 @@ export default rota({
     responder(res, 201, { id: String(id) });
   },
 
-  // Admin: editar produto (inclusive as cores)
+  /* ---- Admin: editar produto (inclusive cores e lançamento) ---- */
   PUT: async (req, res) => {
     if (!(await exigirAdmin(req, res))) return;
     const id = idDe(req);
@@ -128,7 +167,8 @@ export default rota({
     await sql.transaction([
       sql`UPDATE produtos SET nome = ${d.nome}, marca = ${d.marca}, categoria = ${d.categoria}, descricao = ${d.descricao},
           preco = ${d.preco}, preco_promo = ${d.promo}, estoque = ${d.estoque}, destaque = ${d.destaque},
-          ativo = ${d.ativo}, imagem = ${d.imagem}, atualizado_em = now()
+          ativo = ${d.ativo}, imagem = ${d.imagem}, lancamento = ${d.lancamento},
+          lancamento_ate = ${d.lancamentoAte}::timestamptz, atualizado_em = now()
         WHERE id = ${id}`,
       sql`SELECT salvar_variacoes(${id}, ${JSON.stringify(d.variacoes)}::jsonb)`,
     ]);
@@ -136,7 +176,7 @@ export default rota({
     responder(res, 200, { ok: true });
   },
 
-  // Admin: +1 / -1 no estoque (só produtos sem cores) ou mostrar/ocultar
+  /* ---- Admin: +1 / -1 no estoque (só sem cores) ou mostrar/ocultar ---- */
   PATCH: async (req, res) => {
     if (!(await exigirAdmin(req, res))) return;
     const id = idDe(req);
@@ -155,7 +195,7 @@ export default rota({
     responder(res, 200, { ok: true });
   },
 
-  // Admin: excluir
+  /* ---- Admin: excluir ---- */
   DELETE: async (req, res) => {
     if (!(await exigirAdmin(req, res))) return;
     const id = idDe(req);

@@ -6,19 +6,24 @@ import {
 } from "./utils.js";
 
 const ICONE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>`;
+const OLHO = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>`;
+const OLHO_FECHADO = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>`;
 const ETAPAS_P = ["novo", "confirmado", "separado", "concluido"];
 const ETAPAS_E = ["novo", "cotacao", "pedido_feito", "chegou", "concluido"];
 
 let produtos = [];
+let exclusivos = [];             // lançamentos liberados só para membros
+let clube = { membro: false, total: 0, produtos: [] };
 let categorias = [];
+let infoLoja = { lojas: [], contatos: [] };
 let usuario = null;
 let aposLogin = null;
-let cupom = null; // { codigo, desconto } — o valor vem sempre do servidor
+let cupom = null;                // { codigo, desconto } — o valor vem sempre do servidor
 const filtro = { cat: "Todos", busca: "", ordem: "relevancia" };
 
 /* ===== ARMAZENAMENTO LOCAL ===== */
 const ler = (k, p) => { try { return JSON.parse(localStorage.getItem(k)) ?? p; } catch { return p; } };
-const gravar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } };
+const gravar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
 let sacola = ler("jc_sacola", []);
 if (!Array.isArray(sacola)) sacola = [];
@@ -35,7 +40,9 @@ const chaveItem = (id, variacao) => `${id}:${variacao ?? ""}`;
 
 /* ===== UTILIDADES ===== */
 const temVariacoes = (p) => Array.isArray(p.variacoes) && p.variacoes.length > 0;
+const acharProduto = (id) => produtos.find((x) => x.id === id) || exclusivos.find((x) => x.id === id);
 const corValida = (c) => /^#[0-9a-fA-F]{6}$/.test(String(c || ""));
+
 function pintarCores(raiz = document) {
   // As cores são aplicadas via JavaScript (a política de segurança bloqueia estilos no HTML)
   $$("[data-cor]", raiz).forEach((el) => {
@@ -44,15 +51,40 @@ function pintarCores(raiz = document) {
   });
 }
 
+// Olhinho para mostrar/esconder a senha
+function olhinhos(raiz = document) {
+  $$("input[type=password]", raiz).forEach((inp) => {
+    if (inp.parentElement.classList.contains("senha-wrap")) return;
+    const wrap = document.createElement("span");
+    wrap.className = "senha-wrap";
+    inp.replaceWith(wrap);
+    wrap.append(inp);
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "olho";
+    b.setAttribute("aria-label", "Mostrar senha");
+    b.innerHTML = OLHO;
+    b.addEventListener("click", (e) => {
+      e.preventDefault();
+      const mostrar = inp.type === "password";
+      inp.type = mostrar ? "text" : "password";
+      b.innerHTML = mostrar ? OLHO_FECHADO : OLHO;
+      b.setAttribute("aria-label", mostrar ? "Esconder senha" : "Mostrar senha");
+      inp.focus();
+    });
+    wrap.append(b);
+  });
+}
+
 /* ===== ENTRADA ===== */
 function intro() {
   const el = $("#intro");
   const liberar = () => document.body.classList.remove("travado");
   let visto = false;
-  try { visto = sessionStorage.getItem("jc_intro") === "1"; } catch { }
+  try { visto = sessionStorage.getItem("jc_intro") === "1"; } catch {}
   if (!el) return liberar();
   if (visto || matchMedia("(prefers-reduced-motion: reduce)").matches) { el.remove(); return liberar(); }
-  try { sessionStorage.setItem("jc_intro", "1"); } catch { }
+  try { sessionStorage.setItem("jc_intro", "1"); } catch {}
   setTimeout(() => {
     el.classList.add("sair");
     liberar();
@@ -60,19 +92,95 @@ function intro() {
   }, 2700);
 }
 
-function preencherLoja() {
-  const zap = `https://wa.me/${soDigitos(LOJA.whatsapp)}`;
-  $$("[data-zap]").forEach((a) => { a.href = zap; a.target = "_blank"; a.rel = "noopener"; });
-  $$("[data-info]").forEach((el) => { el.textContent = LOJA[el.dataset.info] || ""; });
-  const ig = $("[data-insta]");
-  if (ig) {
-    ig.href = `https://instagram.com/${encodeURIComponent(LOJA.instagram)}`;
-    ig.textContent = "@" + LOJA.instagram;
+/* ===== LOJAS E CONTATOS (vêm do painel) ===== */
+const ICONES_CONTATO = { whatsapp: "💬", telefone: "📞", email: "✉️", instagram: "📷", facebook: "👍", tiktok: "🎵", site: "🌐" };
+
+const telBonito = (v) => {
+  let d = soDigitos(v);
+  if ((d.length === 12 || d.length === 13) && d.startsWith("55")) d = d.slice(2);
+  return d.length >= 10 ? `(${d.slice(0, 2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}` : d;
+};
+
+function linkContato(c) {
+  const v = String(c.valor || "");
+  switch (c.tipo) {
+    case "whatsapp": return /^\d{12,13}$/.test(v) ? `https://wa.me/${v}` : null;
+    case "telefone": return /^\d{10,13}$/.test(v) ? `tel:+${v.length <= 11 ? "55" + v : v}` : null;
+    case "email": return /^[^\s@"<>]+@[^\s@"<>]+\.[^\s@"<>]+$/.test(v) ? `mailto:${v}` : null;
+    case "instagram": return /^[A-Za-z0-9._]{1,30}$/.test(v) ? `https://instagram.com/${v}` : null;
+    case "tiktok": return /^[A-Za-z0-9._]{1,30}$/.test(v) ? `https://www.tiktok.com/@${v}` : null;
+    case "facebook":
+    case "site": {
+      try { const u = new URL(v); return u.protocol === "https:" ? u.href : null; } catch { return null; }
+    }
+    default: return null;
   }
-  $("#ano").textContent = new Date().getFullYear();
 }
 
-/* ===== DADOS ===== */
+function textoContato(c) {
+  if (c.tipo === "whatsapp" || c.tipo === "telefone") return telBonito(c.valor);
+  if (c.tipo === "instagram" || c.tipo === "tiktok") return "@" + c.valor;
+  if (c.tipo === "facebook" || c.tipo === "site") return String(c.valor).replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, "");
+  return c.valor;
+}
+
+// Número principal: 1º WhatsApp dos contatos → WhatsApp de uma loja → config.js
+function zapPrincipal() {
+  const c = infoLoja.contatos.find((x) => x.tipo === "whatsapp" && /^\d{12,13}$/.test(x.valor));
+  if (c) return c.valor;
+  const l = infoLoja.lojas.find((x) => /^\d{12,13}$/.test(x.whatsapp || ""));
+  if (l) return l.whatsapp;
+  return soDigitos(LOJA.whatsapp);
+}
+const linkZapLoja = (msg) => `https://wa.me/${zapPrincipal()}?text=${encodeURIComponent(msg)}`;
+
+async function carregarLoja() {
+  try { infoLoja = await api("/api/loja"); } catch { infoLoja = { lojas: [], contatos: [] }; }
+  renderLoja();
+}
+
+function renderLoja() {
+  const { lojas, contatos } = infoLoja;
+
+  // Seção "Nossas lojas"
+  $("#lojas-grid").innerHTML = lojas.map((l) => {
+    const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(l.endereco)}`;
+    const zap = /^\d{12,13}$/.test(l.whatsapp || "") ? `https://wa.me/${l.whatsapp}` : "";
+    return `<article class="loja-card reveal">
+      <div class="loja-topo"><span class="loja-pin">📍</span><h3>${esc(l.nome)}</h3></div>
+      <p class="loja-end">${esc(l.endereco)}</p>
+      ${l.horario ? `<p class="loja-hora">🕒 ${esc(l.horario)}</p>` : ""}
+      <div class="loja-acoes">
+        <a class="btn btn-ink" href="${esc(mapa)}" target="_blank" rel="noopener">Como chegar</a>
+        ${zap ? `<a class="btn btn-line" href="${esc(zap)}" target="_blank" rel="noopener">WhatsApp ${esc(telBonito(l.whatsapp))}</a>` : ""}
+      </div>
+    </article>`;
+  }).join("");
+  $("#lojas").hidden = !lojas.length && !contatos.length;
+
+  // Contatos de atendimento
+  const validos = contatos.map((c) => ({ ...c, link: linkContato(c) })).filter((c) => c.link);
+  $("#contatos-box").hidden = !validos.length;
+  $("#contatos-lista").innerHTML = validos.map((c) => `<a class="contato-chip" href="${esc(c.link)}" ${c.tipo === "telefone" || c.tipo === "email" ? "" : 'target="_blank" rel="noopener"'}>
+      <span class="ci">${ICONES_CONTATO[c.tipo] || "•"}</span>
+      <span><b>${esc(c.rotulo)}</b><small>${esc(textoContato(c))}</small></span>
+    </a>`).join("");
+
+  // Rodapé
+  $("#rod-lojas").innerHTML = lojas.map((l) => `<li><b>${esc(l.nome)}</b><br>${esc(l.endereco)}${l.horario ? `<br><small>${esc(l.horario)}</small>` : ""}</li>`).join("")
+    || `<li>${esc(LOJA.endereco || "")}</li>`;
+  $("#rod-contatos").innerHTML = validos.map((c) => `<li><a href="${esc(c.link)}" ${c.tipo === "telefone" || c.tipo === "email" ? "" : 'target="_blank" rel="noopener"'}>${esc(c.rotulo)}: ${esc(textoContato(c))}</a></li>`).join("");
+
+  // Botão flutuante do WhatsApp
+  const zap = zapPrincipal();
+  const btn = $("#zap-flutuante");
+  btn.hidden = !/^\d{12,13}$/.test(zap);
+  btn.href = `https://wa.me/${zap}`;
+
+  observar();
+}
+
+/* ===== DADOS DA VITRINE ===== */
 async function carregar() {
   $("#grade").innerHTML = Array(8).fill('<div class="card esqueleto"></div>').join("");
   const [p, b, c] = await Promise.allSettled([api("/api/produtos"), api("/api/banners"), api("/api/categorias")]);
@@ -86,11 +194,67 @@ async function carregar() {
   renderSacola();
 }
 
+/* ===== CLUBE: LANÇAMENTOS EXCLUSIVOS ===== */
+async function carregarClube(avisar = false) {
+  try { clube = await api("/api/produtos?lancamentos=1"); } catch { clube = { membro: false, total: 0, produtos: [] }; }
+  exclusivos = clube.membro ? clube.produtos : [];
+  renderClube();
+  renderSacola();
+  if (avisar && exclusivos.length) {
+    toast(`🔓 ${exclusivos.length} ${exclusivos.length === 1 ? "lançamento exclusivo liberado" : "lançamentos exclusivos liberados"} para você!`);
+  }
+}
+
+function renderClube() {
+  const box = $("#clube-conteudo");
+  $("#clube-setas").hidden = true;
+
+  if (!usuario) {
+    const n = clube.total;
+    box.innerHTML = `<div class="clube-card reveal">
+      <div class="clube-txt">
+        <span class="clube-badge">${n ? `🔒 ${n} ${n === 1 ? "lançamento exclusivo" : "lançamentos exclusivos"} agora` : "✨ Acesso antecipado"}</span>
+        <h3>${n ? "Chegou novidade, e só membros podem ver" : "Seja o primeiro a ver os lançamentos"}</h3>
+        <p>Quando a Juarez Cell lança um produto novo, quem tem conta vê e reserva <b>antes de todo mundo</b>. Criar conta é grátis e leva menos de 1 minuto.</p>
+        <ul class="clube-beneficios">
+          <li>Acesso antecipado aos lançamentos</li>
+          <li>Reserva antes de abrir para todos</li>
+          <li>Cupons e ofertas para membros</li>
+          <li>Acompanhe seus pedidos online</li>
+        </ul>
+        <div class="clube-acoes">
+          <button class="btn btn-teal" data-abrir-conta="cadastro">Criar conta grátis</button>
+          <button class="btn btn-claro" data-abrir-conta="login">Já tenho conta</button>
+        </div>
+      </div>
+      <div class="clube-arte">
+        ${(n ? Array(Math.min(n, 3)).fill(0) : [0]).map(() => `<div class="clube-misterio"><span>${n ? "🔒" : "✨"}</span><b>${n ? "Lançamento" : "Em breve"}</b><i></i></div>`).join("")}
+      </div>
+    </div>`;
+  } else if (exclusivos.length) {
+    box.innerHTML = `<p class="clube-membro">✓ Você é membro do clube. Estes lançamentos estão liberados só para membros: reserve antes de todo mundo!</p>
+      <div class="trilho" id="clube-trilho">${exclusivos.map(card).join("")}</div>`;
+    $("#clube-setas").hidden = exclusivos.length < 4;
+    pintarCores(box);
+  } else {
+    box.innerHTML = `<div class="clube-card membro reveal">
+      <div class="clube-txt">
+        <span class="clube-badge">✓ Você é membro do clube</span>
+        <h3>Nenhum lançamento exclusivo no momento</h3>
+        <p>Quando a Juarez Cell lançar um produto novo, ele aparece <b>aqui primeiro para você</b>, antes de ir para a vitrine. Fique de olho!</p>
+        ${usuario.novidades ? "" : `<p class="clube-aviso">Dica: ative “Receber novidades” em Minha conta → Meus dados para a loja te avisar.</p>`}
+      </div>
+      <div class="clube-arte"><div class="clube-misterio"><span>✨</span><b>Em breve</b><i></i></div></div>
+    </div>`;
+  }
+  observar();
+}
+
 /* ===== BANNERS ===== */
 const BANNERS_PADRAO = [
   { etiqueta: "Lançamentos", titulo: "Os smartphones que você procura", subtitulo: "Modelos novos, garantia e o atendimento que você já conhece.", botaoTexto: "Ver produtos", link: "#catalogo" },
   { etiqueta: "Acessórios", titulo: "Proteja e turbine seu celular", subtitulo: "Capinhas, películas, carregadores, fones e muito mais.", botaoTexto: "Ver categorias", link: "#categorias" },
-  { etiqueta: "Não achou?", titulo: "A gente encomenda para você", subtitulo: "Peça pelo site e acompanhe tudo pela sua conta.", botaoTexto: "Fazer encomenda", link: "#encomenda" },
+  { etiqueta: "Clube Juarez Cell", titulo: "Lançamentos em primeira mão", subtitulo: "Crie sua conta e veja as novidades antes de todo mundo.", botaoTexto: "Conhecer o clube", link: "#clube" },
 ];
 let carIdx = 0;
 let carTimer = null;
@@ -170,11 +334,15 @@ function card(p) {
   const cores = temVariacoes(p)
     ? `<div class="mini-cores">${p.variacoes.slice(0, 6).map((v) => `<i data-cor="${esc(v.cor)}" title="${esc(v.nome)}"></i>`).join("")}${p.variacoes.length > 6 ? `<em>+${p.variacoes.length - 6}</em>` : ""}</div>`
     : "";
+  const selo = p.exclusivo
+    ? `<span class="tag tag-exc">🔓 Exclusivo membros</span>`
+    : p.novidade ? `<span class="tag tag-novo">Lançamento</span>` : "";
   return `<article class="card reveal" data-id="${esc(p.id)}">
     <button class="card-img" data-acao="ver" aria-label="Ver ${esc(p.nome)}">
       ${img ? `<img src="${esc(img)}" alt="${esc(p.nome)}" loading="lazy">` : `<span class="ph">${ICONE}</span>`}
       ${temPromo(p) ? `<span class="tag tag-promo">-${desconto(p)}%</span>` : ""}
       ${est <= 0 ? `<span class="tag tag-esg">Sob encomenda</span>` : est <= 2 ? `<span class="tag tag-ult">Últimas unidades</span>` : ""}
+      ${selo}
     </button>
     <div class="card-body">
       <small>${esc(p.marca || p.categoria || "")}</small>
@@ -182,8 +350,8 @@ function card(p) {
       ${cores}
       <div class="preco">${temPromo(p) ? `<s>${money(p.preco)}</s>` : ""}<strong>${money(precoFinal(p))}</strong></div>
       ${est <= 0
-      ? `<button class="btn btn-line" data-acao="encomendar">Encomendar</button>`
-      : `<button class="btn btn-teal" data-acao="add">${temVariacoes(p) ? "Escolher cor" : "Reservar"}</button>`}
+        ? `<button class="btn btn-line" data-acao="encomendar">Encomendar</button>`
+        : `<button class="btn btn-teal" data-acao="add">${temVariacoes(p) ? "Escolher cor" : "Reservar"}</button>`}
     </div>
   </article>`;
 }
@@ -209,7 +377,7 @@ function renderCatalogo() {
     menor: (x, y) => precoFinal(x) - precoFinal(y),
     maior: (x, y) => precoFinal(y) - precoFinal(x),
     nome: (x, y) => String(x.nome).localeCompare(String(y.nome)),
-    relevancia: (x, y) => ((y.estoque > 0) - (x.estoque > 0)) || ((y.destaque === true) - (x.destaque === true)),
+    relevancia: (x, y) => ((y.estoque > 0) - (x.estoque > 0)) || ((y.novidade === true) - (x.novidade === true)) || ((y.destaque === true) - (x.destaque === true)),
   };
   lista.sort(ord[filtro.ordem] || ord.relevancia);
   $("#grade").innerHTML = lista.map(card).join("");
@@ -231,11 +399,13 @@ function abrirProduto(p) {
 
   $("#dlg-produto-corpo").innerHTML = `<div class="prod-det">
     <div class="foto">${img ? `<img src="${esc(img)}" alt="${esc(p.nome)}">` : `<span class="ph grande">${ICONE}</span>`}
-      ${temPromo(p) ? `<span class="tag tag-promo">-${desconto(p)}%</span>` : ""}</div>
+      ${temPromo(p) ? `<span class="tag tag-promo">-${desconto(p)}%</span>` : ""}
+      ${p.exclusivo ? `<span class="tag tag-exc">🔓 Exclusivo membros</span>` : ""}</div>
     <div class="info">
       <button class="fechar" data-fechar-dlg aria-label="Fechar">×</button>
       <span class="eyebrow">${esc(p.marca || p.categoria || "Juarez Cell")}</span>
       <h2>${esc(p.nome)}</h2>
+      ${p.exclusivo ? `<p class="aviso-exc">Acesso antecipado de membro${p.lancamentoAte ? `: abre para todos em ${esc(String(p.lancamentoAte).split("-").reverse().join("/"))}` : ""}.</p>` : ""}
       <div class="preco">${temPromo(p) ? `<s>${money(p.preco)}</s>` : ""}<strong>${money(precoFinal(p))}</strong></div>
       <span class="estoque-info" id="dlg-estoque"></span>
       ${vars.length ? `<div class="cores-escolha">
@@ -246,8 +416,8 @@ function abrirProduto(p) {
       </div>` : ""}
       ${p.descricao ? `<p class="desc">${esc(p.descricao)}</p>` : ""}
       <div class="comprar">${totalEst > 0
-      ? `<div class="qtd"><button data-q="-1" aria-label="Diminuir">−</button><span id="dlg-qtd">1</span><button data-q="1" aria-label="Aumentar">+</button></div><button class="btn btn-teal" id="dlg-add">Reservar agora</button>`
-      : `<button class="btn btn-ink" id="dlg-enc">Encomendar este produto</button>`}</div>
+        ? `<div class="qtd"><button data-q="-1" aria-label="Diminuir">−</button><span id="dlg-qtd">1</span><button data-q="1" aria-label="Aumentar">+</button></div><button class="btn btn-teal" id="dlg-add">Reservar agora</button>`
+        : `<button class="btn btn-ink" id="dlg-enc">Encomendar este produto</button>`}</div>
       <ul class="selos"><li>Retire na loja</li><li>Garantia</li><li>Atendimento no WhatsApp</li></ul>
     </div></div>`;
 
@@ -259,7 +429,7 @@ function abrirProduto(p) {
     q = Math.max(1, Math.min(q, est || 1));
     if ($("#dlg-qtd")) $("#dlg-qtd").textContent = q;
     if ($("#dlg-cor-nome")) $("#dlg-cor-nome").textContent = escolhida ? escolhida.nome : "escolha abaixo";
-    $$(".cor-opcao", dlg).forEach((b) => b.classList.toggle("ativo", escolhida && Number(b.dataset.var) === escolhida.id));
+    $$(".cor-opcao", dlg).forEach((b) => b.classList.toggle("ativo", !!escolhida && Number(b.dataset.var) === escolhida.id));
     const info = $("#dlg-estoque");
     if (totalEst <= 0) { info.className = "estoque-info zero"; info.textContent = "Sem estoque no momento — encomendamos para você"; }
     else if (vars.length && !escolhida) { info.className = "estoque-info pouco"; info.textContent = "Escolha uma cor para ver a disponibilidade"; }
@@ -317,7 +487,7 @@ function adicionar(p, q, variacao = null) {
 
 function linhasSacola() {
   return sacola.map((i) => {
-    const p = produtos.find((x) => x.id === i.id);
+    const p = acharProduto(i.id);
     if (!p) return null;
     let est = Number(p.estoque) || 0;
     let v = null;
@@ -343,8 +513,8 @@ function renderSacola() {
   $("#qtd-sacola").textContent = linhas.reduce((s, l) => s + l.qtd, 0);
   $("#sacola-itens").innerHTML = linhas.length
     ? linhas.map((l) => {
-      const img = safeImg(l.p.imagem);
-      return `<div class="item-s" data-sid="${esc(chaveItem(l.id, l.variacao))}">
+        const img = safeImg(l.p.imagem);
+        return `<div class="item-s" data-sid="${esc(chaveItem(l.id, l.variacao))}">
           <div class="thumb">${img ? `<img src="${esc(img)}" alt="">` : ICONE}</div>
           <div><h4>${esc(l.p.nome)}</h4>
             ${l.v ? `<span class="var-tag"><i data-cor="${esc(l.v.cor)}"></i>${esc(l.v.nome)}</span>` : ""}
@@ -352,7 +522,7 @@ function renderSacola() {
             <div class="qtd"><button data-sq="-1" aria-label="Diminuir">−</button><span>${l.qtd}</span><button data-sq="1" aria-label="Aumentar">+</button></div></div>
           <div class="item-dir"><strong>${money(precoFinal(l.p) * l.qtd)}</strong><button class="remover" data-srem>Remover</button></div>
         </div>`;
-    }).join("")
+      }).join("")
     : `<div class="sacola-vazia"><span class="ph">${ICONE}</span><p>Sua sacola está vazia.</p><a href="#catalogo" class="btn btn-line" data-fechar-sacola>Ver produtos</a></div>`;
   pintarCores($("#sacola-itens"));
 
@@ -461,9 +631,9 @@ const formCadastro = `<form class="conta-form" id="f-cadastro" novalidate>
   <label class="campo">E-mail<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
   <label class="campo">WhatsApp<input name="telefone" type="tel" placeholder="(91) 99999-9999" autocomplete="tel" required></label>
   <label class="campo">Senha (mínimo 8 caracteres)<input name="senha" type="password" autocomplete="new-password" minlength="8" maxlength="100" required></label>
-  <label class="check-linha"><input type="checkbox" name="novidades" checked> Quero receber novidades, ofertas e cupons da Juarez Cell</label>
+  <label class="check-linha"><input type="checkbox" name="novidades" checked> Quero receber novidades, lançamentos e cupons da Juarez Cell</label>
   <button class="btn btn-teal full" type="submit">Criar minha conta</button>
-  <p class="nota">Seus dados são usados apenas para seus pedidos e contato da loja.</p>
+  <p class="nota">Ao criar a conta você entra no Clube Juarez Cell e vê os lançamentos antes de todo mundo.</p>
 </form>`;
 
 function abrirConta(aba = "login") {
@@ -471,7 +641,7 @@ function abrirConta(aba = "login") {
   if (!usuario) {
     c.innerHTML = `<div class="conta">
       <button class="fechar" data-fechar-conta aria-label="Fechar">×</button>
-      <div><span class="eyebrow">Juarez Cell</span><h2>${aba === "cadastro" ? "Crie sua conta" : "Bem-vindo de volta"}</h2></div>
+      <div><span class="eyebrow">Clube Juarez Cell</span><h2>${aba === "cadastro" ? "Crie sua conta" : "Bem-vindo de volta"}</h2></div>
       <div class="conta-abas">
         <button data-aba="login" class="${aba === "login" ? "ativo" : ""}">Entrar</button>
         <button data-aba="cadastro" class="${aba === "cadastro" ? "ativo" : ""}">Criar conta</button>
@@ -481,7 +651,7 @@ function abrirConta(aba = "login") {
   } else {
     c.innerHTML = `<div class="conta">
       <button class="fechar" data-fechar-conta aria-label="Fechar">×</button>
-      <div><span class="eyebrow">Minha conta</span><h2>Olá, ${esc(usuario.nome.split(" ")[0])}!</h2><small>${esc(usuario.email)}</small></div>
+      <div><span class="eyebrow">Minha conta · Membro do clube</span><h2>Olá, ${esc(usuario.nome.split(" ")[0])}!</h2><small>${esc(usuario.email)}</small></div>
       ${usuario.papel === "admin" ? `<a class="btn btn-teal full" href="admin.html">🛡 Acessar painel administrativo</a>` : ""}
       <div class="conta-abas">
         <button data-aba-conta="pedidos" class="ativo">Meus pedidos</button>
@@ -492,7 +662,7 @@ function abrirConta(aba = "login") {
         <form class="conta-form" id="f-perfil" novalidate>
           <label class="campo">Nome<input name="nome" maxlength="80" value="${esc(usuario.nome)}" required></label>
           <label class="campo">WhatsApp<input name="telefone" type="tel" value="${esc(usuario.telefone)}" required></label>
-          <label class="check-linha"><input type="checkbox" name="novidades" ${usuario.novidades ? "checked" : ""}> Receber novidades, ofertas e cupons</label>
+          <label class="check-linha"><input type="checkbox" name="novidades" ${usuario.novidades ? "checked" : ""}> Receber novidades, lançamentos e cupons</label>
           <button class="btn btn-ink full" type="submit">Salvar dados</button>
         </form>
         <form class="conta-form" id="f-senha" novalidate>
@@ -507,6 +677,7 @@ function abrirConta(aba = "login") {
     carregarMeusPedidos();
   }
   $$("#conta-corpo input[type=tel]").forEach(mascaraTel);
+  olhinhos($("#conta-corpo"));
   const dlg = $("#dlg-conta");
   if (!dlg.open) dlg.showModal();
 }
@@ -553,6 +724,7 @@ function aoEntrar(msg) {
   $("#dlg-conta").close();
   if (usuario.papel === "admin") toast("Bem-vindo! Use o botão “Painel” no topo para administrar a loja.");
   else toast(msg || `Olá, ${usuario.nome.split(" ")[0]}!`);
+  carregarClube(true);
   const acao = aposLogin;
   aposLogin = null;
   if (acao) acao();
@@ -574,13 +746,14 @@ async function enviarFormConta(e) {
         metodo: "POST",
         dados: { nome: d.nome, email: d.email, telefone: d.telefone, senha: d.senha, novidades: f.elements.novidades.checked },
       })).usuario;
-      aoEntrar("Conta criada! Bem-vindo(a) à Juarez Cell.");
+      aoEntrar("Conta criada! Bem-vindo(a) ao Clube Juarez Cell.");
     } else if (f.id === "f-perfil") {
       usuario = (await api("/api/auth?acao=perfil", {
         metodo: "POST",
         dados: { nome: d.nome, telefone: d.telefone, novidades: f.elements.novidades.checked },
       })).usuario;
       atualizarConta();
+      renderClube();
       toast("Dados atualizados.");
     } else if (f.id === "f-senha") {
       await api("/api/auth?acao=senha", { metodo: "POST", dados: { atual: d.atual, nova: d.nova } });
@@ -601,8 +774,6 @@ function erroCampo(el, msg) {
   toast(msg, "erro");
   el.addEventListener("input", () => el.classList.remove("invalido"), { once: true });
 }
-
-const linkZapLoja = (msg) => `https://wa.me/${soDigitos(LOJA.whatsapp)}?text=${encodeURIComponent(msg)}`;
 
 async function enviarReserva(e) {
   e.preventDefault();
@@ -653,7 +824,7 @@ async function enviarReserva(e) {
     } else {
       if (/^Cupom/.test(err.message)) { cupom = null; renderSacola(); }
       toast(err.message, "erro");
-      if (err.status === 409 && !/^Cupom/.test(err.message)) carregar();
+      if (err.status === 409 && !/^Cupom/.test(err.message)) { carregar(); carregarClube(); }
     }
   } finally {
     btn.disabled = false;
@@ -713,8 +884,8 @@ async function enviarEncomenda(e) {
 /* ===== ANIMAÇÃO AO ROLAR ===== */
 const io = "IntersectionObserver" in window
   ? new IntersectionObserver((ents) => ents.forEach((en) => {
-    if (en.isIntersecting) { en.target.classList.add("visto"); io.unobserve(en.target); }
-  }), { threshold: 0.1 })
+      if (en.isIntersecting) { en.target.classList.add("visto"); io.unobserve(en.target); }
+    }), { threshold: 0.1 })
   : null;
 
 function observar() {
@@ -735,7 +906,7 @@ function ligarEventos() {
 
     const acao = e.target.closest("[data-acao]");
     if (acao) {
-      const p = produtos.find((x) => x.id === acao.closest("[data-id]")?.dataset.id);
+      const p = acharProduto(acao.closest("[data-id]")?.dataset.id);
       if (!p) return;
       if (acao.dataset.acao === "ver") abrirProduto(p);
       else if (acao.dataset.acao === "add") temVariacoes(p) ? abrirProduto(p) : adicionar(p, 1);
@@ -769,10 +940,11 @@ function ligarEventos() {
     }
 
     if (e.target.closest("[data-sair]")) {
-      try { await api("/api/auth?acao=sair", { metodo: "POST" }); } catch { }
+      try { await api("/api/auth?acao=sair", { metodo: "POST" }); } catch {}
       usuario = null;
       atualizarConta();
       $("#dlg-conta").close();
+      carregarClube();
       toast("Você saiu da sua conta.");
       return;
     }
@@ -830,16 +1002,18 @@ function ligarEventos() {
 }
 
 /* ===== INÍCIO ===== */
+$("#ano").textContent = new Date().getFullYear();
 intro();
-preencherLoja();
 ligarCarrossel();
 ligarEventos();
 observar();
+carregar();
+carregarLoja();
 carregarUsuario().then(() => {
+  carregarClube();
   // Vindo do painel sem login (ou sessão expirada): abre a tela de login
   if (new URLSearchParams(location.search).has("entrar")) {
     history.replaceState(null, "", "/");
     if (!usuario) abrirConta("login");
   }
 });
-carregar();

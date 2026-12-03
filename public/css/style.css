@@ -2388,3 +2388,77 @@ h4 {
 .resumo-sacola .linha{display:flex;justify-content:space-between;padding:6px 0;font-size:.92rem;color:var(--ink-3);font-weight:600}
 .resumo-sacola .linha.desconto{color:#137a51;font-weight:800}
 .resumo-sacola .total{margin-top:4px;border-top:1px dashed var(--line)}
+/* ===== OLHINHO DA SENHA ===== */
+.senha-wrap{position:relative;display:block;width:100%}
+.senha-wrap input{padding-right:48px!important}
+.olho{position:absolute;right:6px;top:50%;translate:0 -50%;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--muted);transition:.2s}
+.olho svg{width:20px}
+.olho:hover{color:var(--teal-2);background:var(--teal-3)}
+.olho:focus-visible{outline:2px solid var(--teal)}
+
+/* ===== SELOS DE LANÇAMENTO ===== */
+.tag-exc{top:auto;bottom:12px;left:12px;background:var(--ink);color:var(--teal);box-shadow:0 6px 16px -8px rgba(0,0,0,.5)}
+.tag-novo{top:auto;bottom:12px;left:12px;background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.aviso-exc{background:var(--ink);color:var(--teal);padding:9px 14px;border-radius:12px;font-weight:700;font-size:.86rem}
+
+/* ===== CLUBE JUAREZ CELL ===== */
+.clube{margin-top:90px;padding:80px 0;background:radial-gradient(800px 400px at 85% 0%,rgba(24,193,199,.18),transparent 60%),var(--ink);color:#fff;position:relative;overflow:hidden}
+.clube .eyebrow{color:var(--teal)}
+.clube .setas button{background:transparent;border-color:var(--ink-3);color:#fff}
+.clube .setas button:hover{background:var(--teal);color:var(--ink);border-color:var(--teal)}
+.clube-card{display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:center;background:linear-gradient(145deg,#141a1e,#0f2226);border:1px solid var(--ink-3);border-radius:28px;padding:clamp(26px,4vw,48px)}
+.clube-txt{display:grid;gap:14px;justify-items:start}
+.clube-badge{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:rgba(24,193,199,.14);border:1px solid rgba(24,193,199,.4);color:var(--teal);font-weight:800;font-size:.82rem}
+.clube-txt h3{font-size:clamp(1.6rem,3vw,2.3rem);font-weight:900;line-height:1.1}
+.clube-txt p{color:#b5c2c9;max-width:520px}
+.clube-txt p b{color:#fff}
+.clube-beneficios{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin:4px 0}
+.clube-beneficios li{display:flex;gap:8px;align-items:center;font-size:.9rem;font-weight:600;color:#dbe4e8}
+.clube-beneficios li::before{content:"✓";display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--teal);color:var(--ink);font-size:.7rem;font-weight:900;flex:none}
+.clube-acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.btn-claro{border:1.5px solid rgba(255,255,255,.35);color:#fff}
+.btn-claro:hover{background:#fff;color:var(--ink)}
+.clube-aviso{font-size:.85rem;color:var(--teal)!important}
+.clube-arte{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap}
+.clube-misterio{position:relative;width:130px;aspect-ratio:3/4;border-radius:20px;background:linear-gradient(160deg,rgba(24,193,199,.22),rgba(255,255,255,.04));border:1px solid rgba(24,193,199,.35);display:grid;place-content:center;justify-items:center;gap:8px;overflow:hidden;animation:flutuar 5s ease-in-out infinite}
+.clube-misterio:nth-child(2){animation-delay:-1.6s;translate:0 18px}
+.clube-misterio:nth-child(3){animation-delay:-3.2s}
+.clube-misterio span{font-size:2rem;filter:drop-shadow(0 0 12px rgba(24,193,199,.6))}
+.clube-misterio b{font-family:var(--f-tit);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
+.clube-misterio i{position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.12) 50%,transparent 65%);background-size:250% 100%;animation:brilho 2.4s linear infinite}
+.clube-membro{background:rgba(24,193,199,.12);border:1px solid rgba(24,193,199,.35);color:var(--teal);padding:12px 16px;border-radius:14px;font-weight:700;margin-bottom:20px}
+.clube .card{background:var(--ink-2);border-color:var(--ink-3);color:#fff}
+.clube .card-body small{color:#8b9aa2}
+.clube .mini-cores i{border-color:var(--ink-2);box-shadow:0 0 0 1px var(--ink-3)}
+
+/* ===== NOSSAS LOJAS E CONTATOS ===== */
+.lojas-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.loja-card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px;display:grid;gap:10px;align-content:start;transition:.3s var(--ease)}
+.loja-card:hover{box-shadow:var(--sh);transform:translateY(-3px)}
+.loja-topo{display:flex;align-items:center;gap:10px}
+.loja-pin{width:40px;height:40px;border-radius:12px;background:var(--teal-3);display:grid;place-items:center;font-size:1.1rem}
+.loja-topo h3{font-size:1.3rem}
+.loja-end{color:var(--ink-3);font-weight:600}
+.loja-hora{color:var(--muted);font-size:.9rem}
+.loja-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.loja-acoes .btn{padding:10px 16px;font-size:.84rem}
+.contatos-box{margin-top:22px;background:var(--ink);color:#fff;border-radius:22px;padding:26px;display:grid;grid-template-columns:260px 1fr;gap:24px;align-items:center}
+.contatos-box h3{font-size:1.4rem}
+.contatos-box p{color:#9fb0b8;font-size:.9rem;margin-top:6px}
+.contatos-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.contato-chip{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--ink-2);border:1px solid var(--ink-3);transition:.25s}
+.contato-chip:hover{border-color:var(--teal);background:#102529}
+.contato-chip .ci{width:38px;height:38px;border-radius:10px;background:rgba(24,193,199,.14);display:grid;place-items:center;font-size:1.05rem;flex:none}
+.contato-chip b{display:block;font-size:.92rem}
+.contato-chip small{display:block;color:#9fb0b8;font-size:.82rem;word-break:break-all}
+.rodape li small{color:#7f9097}
+
+@media (max-width:880px){
+  .clube-card{grid-template-columns:1fr}
+  .clube-arte{order:-1}
+  .contatos-box{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .clube-beneficios{grid-template-columns:1fr}
+  .clube-misterio{width:96px}
+}

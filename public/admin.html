@@ -1,313 +1,338 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <title>Painel · Juarez Cell</title>
-  <link rel="icon" href="img/logo.png">
-  <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/admin.css">
-  <script type="module" src="js/admin.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel · Juarez Cell</title>
+<link rel="icon" href="img/logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/admin.css">
+<script type="module" src="js/admin.js"></script>
 </head>
-
 <body class="adm">
 
-  <!-- Enquanto confere se é administrador -->
-  <div id="carregando" class="carregando">
-    <span class="intro-orbit"></span>
-    <p>Verificando acesso...</p>
-  </div>
+<!-- Enquanto confere se é administrador -->
+<div id="carregando" class="carregando">
+  <span class="intro-orbit"></span>
+  <p>Verificando acesso...</p>
+</div>
 
-  <div id="app" class="app" hidden>
-    <!-- MENU LATERAL -->
-    <aside class="lateral" id="lateral">
-      <div class="lat-marca">JUAREZ <b>CELL</b><small>administração</small></div>
-      <nav>
-        <button data-view="painel" class="ativo">Painel</button>
-        <button data-view="produtos">Produtos</button>
-        <button data-view="categorias">Categorias</button>
-        <button data-view="cupons">Cupons</button>
-        <button data-view="banners">Banners</button>
-        <button data-view="reservas">Reservas <em id="badge-res"></em></button>
-        <button data-view="encomendas">Encomendas <em id="badge-enc"></em></button>
-        <button data-view="clientes">Clientes</button>
-      </nav>
-      <div class="lat-pe">
-        <span id="adm-email"></span>
-        <button data-voltar class="lat-voltar">← Voltar para a loja</button>
-        <button id="sair">Sair da conta</button>
-      </div>
-    </aside>
+<div id="app" class="app" hidden>
+  <!-- MENU LATERAL -->
+  <aside class="lateral" id="lateral">
+    <div class="lat-marca">JUAREZ <b>CELL</b><small>administração</small></div>
+    <nav>
+      <button data-view="painel" class="ativo">Painel</button>
+      <button data-view="produtos">Produtos</button>
+      <button data-view="categorias">Categorias</button>
+      <button data-view="cupons">Cupons</button>
+      <button data-view="banners">Banners</button>
+      <button data-view="reservas">Reservas <em id="badge-res"></em></button>
+      <button data-view="encomendas">Encomendas <em id="badge-enc"></em></button>
+      <button data-view="clientes">Clientes</button>
+      <button data-view="loja">Lojas e contatos</button>
+    </nav>
+    <div class="lat-pe">
+      <span id="adm-email"></span>
+      <button data-voltar class="lat-voltar">← Voltar para a loja</button>
+      <button id="sair">Sair da conta</button>
+    </div>
+  </aside>
 
-    <main class="conteudo">
-      <header class="barra">
-        <button class="btn-menu" id="adm-menu" aria-label="Menu"><span></span><span></span><span></span></button>
-        <button class="btn-voltar" data-voltar aria-label="Voltar para a loja">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path d="M15 18l-6-6 6-6" />
-          </svg>
-          <span>Voltar para a loja</span>
-        </button>
-        <h1 id="titulo-view">Painel</h1>
-        <button class="btn btn-line sm atualizar" id="btn-atualizar">↻ Atualizar</button>
-      </header>
+  <main class="conteudo">
+    <header class="barra">
+      <button class="btn-menu" id="adm-menu" aria-label="Menu"><span></span><span></span><span></span></button>
+      <button class="btn-voltar" data-voltar aria-label="Voltar para a loja">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
+        <span>Voltar para a loja</span>
+      </button>
+      <h1 id="titulo-view">Painel</h1>
+      <button class="btn btn-line sm atualizar" id="btn-atualizar">↻ Atualizar</button>
+    </header>
 
-      <!-- PAINEL -->
-      <section class="view ativo" id="v-painel">
-        <div class="stats" id="stats"></div>
-        <div class="cols">
-          <div class="bloco">
-            <h3>Estoque baixo</h3>
-            <div id="lista-baixo"></div>
-          </div>
-          <div class="bloco">
-            <h3>Últimas reservas</h3>
-            <div id="lista-ultimas"></div>
-          </div>
-        </div>
-      </section>
+    <!-- PAINEL -->
+    <section class="view ativo" id="v-painel">
+      <div class="stats" id="stats"></div>
 
-      <!-- PRODUTOS -->
-      <section class="view" id="v-produtos">
-        <div class="ferramentas">
-          <input type="search" id="busca-prod" placeholder="Buscar produto..." maxlength="60">
-          <select id="filtro-prod-cat"></select>
-          <button class="btn btn-teal" id="novo-produto">+ Novo produto</button>
-        </div>
-        <div class="tabela-wrap">
-          <table class="tabela">
-            <thead>
-              <tr>
-                <th></th>
-                <th>Produto</th>
-                <th>Categoria</th>
-                <th>Preço</th>
-                <th>Estoque</th>
-                <th>Vitrine</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody id="tb-produtos"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- CATEGORIAS -->
-      <section class="view" id="v-categorias">
-        <form class="nova-cat" id="form-categoria" novalidate>
-          <label class="campo">Nova categoria<input id="cat-nome" maxlength="40" placeholder="Ex.: Perfumaria"></label>
-          <label class="campo cat-ordem">Ordem<input id="cat-ordem" type="number" step="1" value="10"></label>
-          <button class="btn btn-teal" type="submit">+ Adicionar</button>
-        </form>
-        <p class="dica">As categorias aparecem na vitrine da loja na ordem escolhida (menor número primeiro). Ao
-          renomear, os produtos acompanham o novo nome. Ao excluir, os produtos ficam "sem categoria", mas não são
-          apagados.</p>
-        <div class="tabela-wrap">
-          <table class="tabela">
-            <thead>
-              <tr>
-                <th>Nome</th>
-                <th>Ordem</th>
-                <th>Produtos</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody id="tb-categorias"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- CUPONS -->
-      <section class="view" id="v-cupons">
-        <div class="ferramentas">
-          <p class="dica">Crie códigos de desconto para a loja toda ou para um produto específico. O cliente digita o
-            código na sacola.</p>
-          <button class="btn btn-teal" id="novo-cupom">+ Novo cupom</button>
-        </div>
-        <div class="tabela-wrap">
-          <table class="tabela">
-            <thead>
-              <tr>
-                <th>Código</th>
-                <th>Desconto</th>
-                <th>Vale para</th>
-                <th>Mínimo</th>
-                <th>Validade</th>
-                <th>Usos</th>
-                <th>Status</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody id="tb-cupons"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- BANNERS -->
-      <section class="view" id="v-banners">
-        <div class="ferramentas">
-          <p class="dica">Os banners ativos aparecem no carrossel da loja, na ordem definida.</p><button
-            class="btn btn-teal" id="novo-banner">+ Novo banner</button>
-        </div>
-        <div class="banners-grid" id="lista-banners"></div>
-      </section>
-
-      <!-- RESERVAS -->
-      <section class="view" id="v-reservas">
-        <div class="filtro-status" id="filtro-res"></div>
-        <div class="pedidos" id="lista-reservas"></div>
-      </section>
-
-      <!-- ENCOMENDAS -->
-      <section class="view" id="v-encomendas">
-        <div class="filtro-status" id="filtro-enc"></div>
-        <div class="pedidos" id="lista-encomendas"></div>
-      </section>
-
-      <!-- CLIENTES -->
-      <section class="view" id="v-clientes">
-        <div class="ferramentas">
-          <input type="search" id="busca-cli" placeholder="Buscar por nome, e-mail ou WhatsApp..." maxlength="60">
-          <span class="resumo" id="resumo-cli"></span>
-          <a class="btn btn-ink" href="/api/clientes?csv=1">Exportar e-mails (novidades)</a>
-        </div>
-        <div class="tabela-wrap">
-          <table class="tabela">
-            <thead>
-              <tr>
-                <th>Cliente</th>
-                <th>E-mail</th>
-                <th>WhatsApp</th>
-                <th>Novidades</th>
-                <th>Pedidos</th>
-                <th>Cadastro</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody id="tb-clientes"></tbody>
-          </table>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <!-- MODAL: PRODUTO -->
-  <dialog id="dlg-produto" class="dlg dlg-form">
-    <form id="form-produto" novalidate>
-      <h2 id="dlg-produto-titulo">Novo produto</h2>
-      <input type="hidden" id="p-id"><input type="hidden" id="p-imagem">
-
-      <label class="campo full">Nome do produto *<input id="p-nome" maxlength="120" required></label>
-      <label class="campo">Marca<input id="p-marca" maxlength="40"></label>
-      <div class="campo">Categoria
-        <div class="cat-escolha">
-          <select id="p-categoria"></select>
-          <button type="button" class="btn btn-line sm" id="p-nova-cat">+ Nova</button>
-        </div>
-      </div>
-      <label class="campo">Preço (R$) *<input id="p-preco" type="number" step="0.01" min="0" required></label>
-      <label class="campo">Preço promocional (R$)<input id="p-promo" type="number" step="0.01" min="0"
-          placeholder="Opcional"></label>
-      <label class="campo">Estoque *<input id="p-estoque" type="number" step="1" min="0" required></label>
-      <div class="campo checks">
-        <label class="check"><input type="checkbox" id="p-destaque"> Destaque na vitrine</label>
-        <label class="check"><input type="checkbox" id="p-ativo" checked> Visível na loja</label>
-      </div>
-
-      <!-- CORES / OPÇÕES -->
-      <div class="variacoes">
-        <div class="var-topo">
+      <!-- DESEMPENHO -->
+      <div class="bloco desempenho">
+        <div class="des-topo">
           <div>
-            <h3>Cores / opções</h3>
-            <p class="dica">Ex.: capinha Preta 5 un., Azul 3 un., Rosa 2 un. Deixe vazio se o produto não tiver cores.
-            </p>
+            <h3>Desempenho</h3>
+            <p class="dica" id="des-sub">Carregando...</p>
           </div>
-          <button type="button" class="btn btn-line sm" id="var-add">+ Adicionar cor</button>
+          <div class="des-controles">
+            <div class="seg" id="des-metrica" role="group" aria-label="O que mostrar">
+              <button data-m="vendas" class="ativo">Vendas (R$)</button>
+              <button data-m="reservas">Reservas</button>
+            </div>
+            <div class="seg" id="des-dias" role="group" aria-label="Período">
+              <button data-d="7">7 dias</button>
+              <button data-d="30" class="ativo">30 dias</button>
+              <button data-d="90">90 dias</button>
+            </div>
+          </div>
         </div>
-        <div id="var-lista" class="var-lista"></div>
-        <p class="var-total" id="var-total" hidden></p>
+        <div class="des-kpis" id="des-kpis"></div>
+        <div class="grafico" id="grafico"></div>
       </div>
 
-      <label class="campo full">Descrição<textarea id="p-desc" maxlength="1500" rows="4"></textarea></label>
+      <div class="cols tres">
+        <div class="bloco"><h3>Mais reservados no período</h3><div id="lista-top"></div></div>
+        <div class="bloco"><h3>Estoque baixo</h3><div id="lista-baixo"></div></div>
+        <div class="bloco"><h3>Últimas reservas</h3><div id="lista-ultimas"></div></div>
+      </div>
+    </section>
 
-      <div class="upload">
-        <div class="preview" id="p-preview">Sem imagem</div>
-        <div class="upload-campos">
-          <label class="campo">Foto do produto (comprimida automaticamente)<input type="file" id="p-arquivo"
-              accept="image/png,image/jpeg,image/webp"></label>
-          <label class="campo">ou link da imagem (https)<input id="p-url" type="url" placeholder="https://..."></label>
-          <button type="button" class="link-rem" id="p-remover">Remover imagem</button>
+    <!-- PRODUTOS -->
+    <section class="view" id="v-produtos">
+      <div class="ferramentas">
+        <input type="search" id="busca-prod" placeholder="Buscar produto..." maxlength="60">
+        <select id="filtro-prod-cat"></select>
+        <button class="btn btn-teal" id="novo-produto">+ Novo produto</button>
+      </div>
+      <div class="tabela-wrap">
+        <table class="tabela">
+          <thead><tr><th></th><th>Produto</th><th>Categoria</th><th>Preço</th><th>Estoque</th><th>Vitrine</th><th></th></tr></thead>
+          <tbody id="tb-produtos"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CATEGORIAS -->
+    <section class="view" id="v-categorias">
+      <form class="nova-cat" id="form-categoria" novalidate>
+        <label class="campo">Nova categoria<input id="cat-nome" maxlength="40" placeholder="Ex.: Perfumaria"></label>
+        <label class="campo cat-ordem">Ordem<input id="cat-ordem" type="number" step="1" value="10"></label>
+        <button class="btn btn-teal" type="submit">+ Adicionar</button>
+      </form>
+      <p class="dica">As categorias aparecem na vitrine da loja na ordem escolhida (menor número primeiro). Ao renomear, os produtos acompanham o novo nome. Ao excluir, os produtos ficam "sem categoria", mas não são apagados.</p>
+      <div class="tabela-wrap">
+        <table class="tabela">
+          <thead><tr><th>Nome</th><th>Ordem</th><th>Produtos</th><th></th></tr></thead>
+          <tbody id="tb-categorias"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CUPONS -->
+    <section class="view" id="v-cupons">
+      <div class="ferramentas">
+        <p class="dica">Crie códigos de desconto para a loja toda ou para um produto específico. O cliente digita o código na sacola.</p>
+        <button class="btn btn-teal" id="novo-cupom">+ Novo cupom</button>
+      </div>
+      <div class="tabela-wrap">
+        <table class="tabela">
+          <thead><tr><th>Código</th><th>Desconto</th><th>Vale para</th><th>Mínimo</th><th>Validade</th><th>Usos</th><th>Status</th><th></th></tr></thead>
+          <tbody id="tb-cupons"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- BANNERS -->
+    <section class="view" id="v-banners">
+      <div class="ferramentas"><p class="dica">Os banners ativos aparecem no carrossel da loja, na ordem definida.</p><button class="btn btn-teal" id="novo-banner">+ Novo banner</button></div>
+      <div class="banners-grid" id="lista-banners"></div>
+    </section>
+
+    <!-- RESERVAS -->
+    <section class="view" id="v-reservas">
+      <div class="filtro-status" id="filtro-res"></div>
+      <div class="pedidos" id="lista-reservas"></div>
+    </section>
+
+    <!-- ENCOMENDAS -->
+    <section class="view" id="v-encomendas">
+      <div class="filtro-status" id="filtro-enc"></div>
+      <div class="pedidos" id="lista-encomendas"></div>
+    </section>
+
+    <!-- CLIENTES -->
+    <section class="view" id="v-clientes">
+      <div class="ferramentas">
+        <input type="search" id="busca-cli" placeholder="Buscar por nome, e-mail ou WhatsApp..." maxlength="60">
+        <span class="resumo" id="resumo-cli"></span>
+        <a class="btn btn-ink" href="/api/clientes?csv=1">Exportar e-mails (novidades)</a>
+      </div>
+      <div class="tabela-wrap">
+        <table class="tabela">
+          <thead><tr><th>Cliente</th><th>E-mail</th><th>WhatsApp</th><th>Novidades</th><th>Pedidos</th><th>Cadastro</th><th></th></tr></thead>
+          <tbody id="tb-clientes"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- LOJAS E CONTATOS -->
+    <section class="view" id="v-loja">
+      <div class="bloco-loja">
+        <div class="ferramentas">
+          <div class="titulo-bloco"><h3>Lojas</h3><p class="dica">Matriz, filial... Aparecem na seção “Nossas lojas” e no rodapé, com o botão “Como chegar”.</p></div>
+          <button class="btn btn-teal" id="nova-loja">+ Nova loja</button>
         </div>
+        <div class="lojas-adm" id="lista-lojas"></div>
       </div>
 
-      <div class="rodape-form"><button type="button" class="btn btn-line" data-fechar>Cancelar</button><button
-          class="btn btn-teal" id="p-salvar" type="submit">Salvar produto</button></div>
-    </form>
-  </dialog>
+      <div class="bloco-loja">
+        <div class="ferramentas">
+          <div class="titulo-bloco"><h3>Contatos de atendimento</h3><p class="dica">WhatsApp de vendas, suporte, urgências, telefone, e-mail e redes sociais. O <b>primeiro WhatsApp</b> da lista vira o botão verde flutuante da loja.</p></div>
+          <button class="btn btn-teal" id="novo-contato">+ Novo contato</button>
+        </div>
+        <div class="tabela-wrap">
+          <table class="tabela">
+            <thead><tr><th>Tipo</th><th>Nome</th><th>Contato</th><th>Ordem</th><th>Status</th><th></th></tr></thead>
+            <tbody id="tb-contatos"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
 
-  <!-- MODAL: CUPOM -->
-  <dialog id="dlg-cupom" class="dlg dlg-form dlg-pequeno">
-    <form id="form-cupom" novalidate>
-      <h2 id="dlg-cupom-titulo">Novo cupom</h2>
-      <input type="hidden" id="c-id">
-      <label class="campo full">Código do cupom *<input id="c-codigo" maxlength="20" placeholder="Ex.: CAPINHA10"
-          autocomplete="off"></label>
-      <label class="campo">Tipo de desconto
-        <select id="c-tipo">
-          <option value="percentual">Porcentagem (%)</option>
-          <option value="valor">Valor fixo (R$)</option>
-        </select>
+<!-- MODAL: PRODUTO -->
+<dialog id="dlg-produto" class="dlg dlg-form">
+  <form id="form-produto" novalidate>
+    <h2 id="dlg-produto-titulo">Novo produto</h2>
+    <input type="hidden" id="p-id"><input type="hidden" id="p-imagem">
+
+    <label class="campo full">Nome do produto *<input id="p-nome" maxlength="120" required></label>
+    <label class="campo">Marca<input id="p-marca" maxlength="40"></label>
+    <div class="campo">Categoria
+      <div class="cat-escolha">
+        <select id="p-categoria"></select>
+        <button type="button" class="btn btn-line sm" id="p-nova-cat">+ Nova</button>
+      </div>
+    </div>
+    <label class="campo">Preço (R$) *<input id="p-preco" type="number" step="0.01" min="0" required></label>
+    <label class="campo">Preço promocional (R$)<input id="p-promo" type="number" step="0.01" min="0" placeholder="Opcional"></label>
+    <label class="campo">Estoque *<input id="p-estoque" type="number" step="1" min="0" required></label>
+    <div class="campo checks">
+      <label class="check"><input type="checkbox" id="p-destaque"> Destaque na vitrine</label>
+      <label class="check"><input type="checkbox" id="p-ativo" checked> Visível na loja</label>
+    </div>
+
+    <!-- LANÇAMENTO EXCLUSIVO -->
+    <div class="lancamento-box">
+      <label class="check"><input type="checkbox" id="p-lancamento"> 🔓 Lançamento exclusivo do clube</label>
+      <p class="dica">Só clientes com conta veem e reservam este produto. Quem não tem conta vê apenas um aviso para se cadastrar.</p>
+      <label class="campo" id="p-lanc-data-campo" hidden>Liberar para todos em (opcional)
+        <input id="p-lancamento-ate" type="date">
       </label>
-      <label class="campo"><span id="c-valor-rotulo">Desconto (%) *</span><input id="c-valor" type="number" step="0.01"
-          min="0.01"></label>
-      <label class="campo full">Vale para
-        <select id="c-produto"></select>
-      </label>
-      <label class="campo">Compra mínima (R$)<input id="c-minimo" type="number" step="0.01" min="0"
-          placeholder="Opcional"></label>
-      <label class="campo">Válido até<input id="c-validade" type="date"></label>
-      <label class="campo">Limite de usos<input id="c-usos" type="number" step="1" min="1"
-          placeholder="Sem limite"></label>
-      <div class="campo checks"><label class="check"><input type="checkbox" id="c-ativo" checked> Cupom ativo</label>
-      </div>
-      <div class="rodape-form"><button type="button" class="btn btn-line" data-fechar>Cancelar</button><button
-          class="btn btn-teal" id="c-salvar" type="submit">Salvar cupom</button></div>
-    </form>
-  </dialog>
+    </div>
 
-  <!-- MODAL: BANNER -->
-  <dialog id="dlg-banner" class="dlg dlg-form">
-    <form id="form-banner" novalidate>
-      <h2 id="dlg-banner-titulo">Novo banner</h2>
-      <input type="hidden" id="b-id"><input type="hidden" id="b-imagem">
-      <label class="campo">Etiqueta (texto pequeno)<input id="b-etiqueta" maxlength="30"
-          placeholder="Ex.: Black Friday"></label>
-      <label class="campo">Ordem<input id="b-ordem" type="number" step="1" value="1"></label>
-      <label class="campo full">Título<input id="b-titulo" maxlength="80"></label>
-      <label class="campo full">Subtítulo<input id="b-subtitulo" maxlength="160"></label>
-      <label class="campo">Texto do botão<input id="b-botao" maxlength="30" placeholder="Ex.: Ver ofertas"></label>
-      <label class="campo">Link do botão<input id="b-link" maxlength="300"
-          placeholder="#ofertas ou https://..."></label>
-      <label class="check campo full"><input type="checkbox" id="b-ativo" checked> Banner ativo</label>
-      <div class="upload larga">
-        <div class="preview larga" id="b-preview">Sem imagem</div>
-        <div class="upload-campos">
-          <label class="campo">Imagem do banner (ideal 1800×800)<input type="file" id="b-arquivo"
-              accept="image/png,image/jpeg,image/webp"></label>
-          <label class="campo">ou link da imagem (https)<input id="b-url" type="url" placeholder="https://..."></label>
-          <button type="button" class="link-rem" id="b-remover">Remover imagem</button>
+    <!-- CORES / OPÇÕES -->
+    <div class="variacoes">
+      <div class="var-topo">
+        <div>
+          <h3>Cores / opções</h3>
+          <p class="dica">Ex.: capinha Preta 5 un., Azul 3 un., Rosa 2 un. Deixe vazio se o produto não tiver cores.</p>
         </div>
+        <button type="button" class="btn btn-line sm" id="var-add">+ Adicionar cor</button>
       </div>
-      <div class="rodape-form"><button type="button" class="btn btn-line" data-fechar>Cancelar</button><button
-          class="btn btn-teal" id="b-salvar" type="submit">Salvar banner</button></div>
-    </form>
-  </dialog>
+      <div id="var-lista" class="var-lista"></div>
+      <p class="var-total" id="var-total" hidden></p>
+    </div>
 
-  <div id="toasts" class="toasts"></div>
+    <label class="campo full">Descrição<textarea id="p-desc" maxlength="1500" rows="4"></textarea></label>
+
+    <div class="upload">
+      <div class="preview" id="p-preview">Sem imagem</div>
+      <div class="upload-campos">
+        <label class="campo">Foto do produto (comprimida automaticamente)<input type="file" id="p-arquivo" accept="image/png,image/jpeg,image/webp"></label>
+        <label class="campo">ou link da imagem (https)<input id="p-url" type="url" placeholder="https://..."></label>
+        <button type="button" class="link-rem" id="p-remover">Remover imagem</button>
+      </div>
+    </div>
+
+    <div class="rodape-form"><button type="button" class="btn btn-line" data-fechar>Cancelar</button><button class="btn btn-teal" id="p-salvar" type="submit">Salvar produto</button></div>
+  </form>
+</dialog>
+
+<!-- MODAL: CUPOM -->
+<dialog id="dlg-cupom" class="dlg dlg-form dlg-pequeno">
+  <form id="form-cupom" novalidate>
+    <h2 id="dlg-cupom-titulo">Novo cupom</h2>
+    <input type="hidden" id="c-id">
+    <label class="campo full">Código do cupom *<input id="c-codigo" maxlength="20" placeholder="Ex.: CAPINHA10" autocomplete="off"></label>
+    <label class="campo">Tipo de desconto
+      <select id="c-tipo"><option value="percentual">Porcentagem (%)</option><option value="valor">Valor fixo (R$)</option></select>
+    </label>
+    <label class="campo"><span id="c-valor-rotulo">Desconto (%) *</span><input id="c-valor" type="number" step="0.01" min="0.01"></label>
+    <label class="campo full">Vale para
+      <select id="c-produto"></select>
+    </label>
+    <label class="campo">Compra mínima (R$)<input id="c-minimo" type="number" step="0.01" min="0" placeholder="Opcional"></label>
+    <label class="campo">Válido até<input id="c-validade" type="date"></label>
+    <label class="campo">Limite de usos<input id="c-usos" type="number" step="1" min="1" placeholder="Sem limite"></label>
+    <div class="campo checks"><label class="check"><input type="checkbox" id="c-ativo" checked> Cupom ativo</label></div>
+    <div class="rodape-form"><button type="button" class="btn btn-line" data-fechar>Cancelar</button><button class="btn btn-teal" id="c-salvar" type="submit">Salvar cupom</button></div>
+  </form>
+</dialog>
+
+<!-- MODAL: LOJA -->
+<dialog id="dlg-loja" class="dlg dlg-form dlg-pequeno">
+  <form id="form-loja" novalidate>
+    <h2 id="dlg-loja-titulo">Nova loja</h2>
+    <input type="hidden" id="l-id">
+    <label class="campo">Nome da loja *<input id="l-nome" maxlength="40" placeholder="Ex.: Matriz, Filial Centro"></label>
+    <label class="campo">Ordem<input id="l-ordem" type="number" step="1" value="1"></label>
+    <label class="campo full">Endereço completo *<input id="l-endereco" maxlength="200" placeholder="Rua, número, bairro, cidade - UF"></label>
+    <label class="campo full">Horário de funcionamento<input id="l-horario" maxlength="120" placeholder="Ex.: Seg a Sáb · 8h às 18h"></label>
+    <label class="campo">WhatsApp da loja<input id="l-whatsapp" type="tel" placeholder="(91) 99999-9999"></label>
+    <div class="campo checks"><label class="check"><input type="checkbox" id="l-ativo" checked> Mostrar no site</label></div>
+    <div class="rodape-form"><button type="button" class="btn btn-line" data-fechar>Cancelar</button><button class="btn btn-teal" id="l-salvar" type="submit">Salvar loja</button></div>
+  </form>
+</dialog>
+
+<!-- MODAL: CONTATO -->
+<dialog id="dlg-contato" class="dlg dlg-form dlg-pequeno">
+  <form id="form-contato" novalidate>
+    <h2 id="dlg-contato-titulo">Novo contato</h2>
+    <input type="hidden" id="ct-id">
+    <label class="campo">Tipo
+      <select id="ct-tipo">
+        <option value="whatsapp">WhatsApp</option>
+        <option value="telefone">Telefone</option>
+        <option value="email">E-mail</option>
+        <option value="instagram">Instagram</option>
+        <option value="tiktok">TikTok</option>
+        <option value="facebook">Facebook</option>
+        <option value="site">Site</option>
+      </select>
+    </label>
+    <label class="campo">Nome do contato *<input id="ct-rotulo" maxlength="40" placeholder="Ex.: Suporte, Vendas, Urgências"></label>
+    <label class="campo full"><span id="ct-valor-rotulo">Número *</span><input id="ct-valor" maxlength="200"></label>
+    <label class="campo">Ordem<input id="ct-ordem" type="number" step="1" value="1"></label>
+    <div class="campo checks"><label class="check"><input type="checkbox" id="ct-ativo" checked> Mostrar no site</label></div>
+    <div class="rodape-form"><button type="button" class="btn btn-line" data-fechar>Cancelar</button><button class="btn btn-teal" id="ct-salvar" type="submit">Salvar contato</button></div>
+  </form>
+</dialog>
+
+<!-- MODAL: BANNER -->
+<dialog id="dlg-banner" class="dlg dlg-form">
+  <form id="form-banner" novalidate>
+    <h2 id="dlg-banner-titulo">Novo banner</h2>
+    <input type="hidden" id="b-id"><input type="hidden" id="b-imagem">
+    <label class="campo">Etiqueta (texto pequeno)<input id="b-etiqueta" maxlength="30" placeholder="Ex.: Black Friday"></label>
+    <label class="campo">Ordem<input id="b-ordem" type="number" step="1" value="1"></label>
+    <label class="campo full">Título<input id="b-titulo" maxlength="80"></label>
+    <label class="campo full">Subtítulo<input id="b-subtitulo" maxlength="160"></label>
+    <label class="campo">Texto do botão<input id="b-botao" maxlength="30" placeholder="Ex.: Ver ofertas"></label>
+    <label class="campo">Link do botão<input id="b-link" maxlength="300" placeholder="#ofertas ou https://..."></label>
+    <label class="check campo full"><input type="checkbox" id="b-ativo" checked> Banner ativo</label>
+    <div class="upload larga">
+      <div class="preview larga" id="b-preview">Sem imagem</div>
+      <div class="upload-campos">
+        <label class="campo">Imagem do banner (ideal 1800×800)<input type="file" id="b-arquivo" accept="image/png,image/jpeg,image/webp"></label>
+        <label class="campo">ou link da imagem (https)<input id="b-url" type="url" placeholder="https://..."></label>
+        <button type="button" class="link-rem" id="b-remover">Remover imagem</button>
+      </div>
+    </div>
+    <div class="rodape-form"><button type="button" class="btn btn-line" data-fechar>Cancelar</button><button class="btn btn-teal" id="b-salvar" type="submit">Salvar banner</button></div>
+  </form>
+</dialog>
+
+<div id="toasts" class="toasts"></div>
 </body>
-
 </html>
