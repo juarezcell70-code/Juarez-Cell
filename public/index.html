@@ -15,6 +15,7 @@
 </head>
 <body class="travado">
 
+<!-- ENTRADA -->
 <div id="intro" class="intro" aria-hidden="true">
   <div class="intro-stage">
     <span class="intro-orbit"></span><span class="intro-orbit o2"></span>
@@ -24,6 +25,7 @@
   <div class="intro-bar"><i></i></div>
 </div>
 
+<!-- TOPO -->
 <header class="topo" id="topo">
   <div class="wrap topo-in">
     <a href="#inicio" class="marca"><img src="img/logo.png" alt="Juarez Cell"></a>
@@ -39,6 +41,13 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input id="busca" type="search" placeholder="Buscar produto..." maxlength="60" autocomplete="off">
       </label>
+
+      <!-- Só aparece para o administrador -->
+      <a class="btn-admin" id="btn-admin" href="admin.html" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v5c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V7l8-4Z"/><path d="m9 12 2 2 4-4"/></svg>
+        <span>Painel</span>
+      </a>
+
       <button class="btn-conta" id="btn-conta" data-abrir-conta="login" aria-label="Minha conta">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
         <span>Entrar</span>
@@ -53,6 +62,7 @@
 </header>
 
 <main id="inicio">
+  <!-- BANNERS -->
   <section class="hero wrap">
     <div class="carrossel" id="carrossel">
       <div class="slides" id="slides"></div>
@@ -62,6 +72,7 @@
     </div>
   </section>
 
+  <!-- FAIXA -->
   <div class="faixa" aria-hidden="true">
     <div class="faixa-trilho">
       <span>Reserve online</span><span>Retire na loja</span><span>Garantia</span><span>Pix e cartão</span><span>Encomenda sob pedido</span><span>Atendimento no WhatsApp</span>
@@ -69,11 +80,13 @@
     </div>
   </div>
 
+  <!-- CATEGORIAS -->
   <section class="sec wrap" id="categorias">
     <div class="sec-head reveal"><span class="eyebrow">Navegue</span><h2>Categorias</h2></div>
     <div class="chips" id="chips"></div>
   </section>
 
+  <!-- DESTAQUES -->
   <section class="sec wrap" id="destaques-sec">
     <div class="sec-head row reveal">
       <div><span class="eyebrow">Selecionados</span><h2>Destaques da loja</h2></div>
@@ -82,6 +95,7 @@
     <div class="trilho" id="destaques"></div>
   </section>
 
+  <!-- OFERTAS -->
   <section class="sec sec-escura" id="ofertas">
     <div class="wrap">
       <div class="sec-head row reveal">
@@ -92,6 +106,7 @@
     </div>
   </section>
 
+  <!-- CATÁLOGO -->
   <section class="sec wrap" id="catalogo">
     <div class="sec-head reveal"><span class="eyebrow">Vitrine completa</span><h2>Todos os produtos</h2></div>
     <div class="filtros">
@@ -109,6 +124,7 @@
     <p class="vazio" id="vazio" hidden>Nenhum produto encontrado. <a href="#encomenda">Peça que a gente encomenda!</a></p>
   </section>
 
+  <!-- ENCOMENDA -->
   <section class="encomenda" id="encomenda">
     <div class="wrap enc-in">
       <div class="enc-texto reveal">
@@ -137,6 +153,7 @@
     </div>
   </section>
 
+  <!-- NOVIDADES -->
   <section class="sec wrap novidades" id="novidades">
     <div class="nov-card reveal">
       <div>
@@ -149,11 +166,12 @@
   </section>
 </main>
 
+<!-- RODAPÉ -->
 <footer class="rodape">
   <div class="wrap rod-grid">
     <div>
       <div class="rod-marca">JUAREZ <b>CELL</b></div>
-      <p class="rod-desc">Celulares, acessórios e atendimento de confiança. Reserve pelo site e retire na loja.</p>
+      <p class="rod-desc">Celulares, acessórios e assistência técnica. Reserve pelo site e retire na loja.</p>
     </div>
     <div><h4>Loja</h4><ul><li data-info="endereco"></li><li data-info="horario"></li></ul></div>
     <div><h4>Contato</h4><ul><li><a data-zap href="#">WhatsApp</a></li><li><a data-insta href="#" target="_blank" rel="noopener">Instagram</a></li></ul></div>
@@ -166,6 +184,7 @@
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h16v12H9l-5 4V4Z"/><path d="M8 9h8M8 12h5"/></svg>
 </a>
 
+<!-- SACOLA -->
 <aside class="sacola" id="sacola" aria-hidden="true">
   <div class="sacola-fundo" data-fechar-sacola></div>
   <div class="sacola-painel" role="dialog" aria-label="Sacola de reserva">
