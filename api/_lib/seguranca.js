@@ -6,17 +6,8 @@ const COOKIE = "jc_sessao";
 const DIAS = 7;
 const SCRYPT = { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
 
-/* ---------- Lista de administradores (variável ADMIN_EMAILS na Vercel) ---------- */
-const ADMINS = String(process.env.ADMIN_EMAILS || "")
-  .toLowerCase()
-  .split(",")
-  .map((s) => s.trim())
-  .filter(Boolean);
-
-// Admin = papel 'admin' no banco E e-mail presente na lista ADMIN_EMAILS
-export const ehAdmin = (u) =>
-  !!u && u.papel === "admin" && ADMINS.includes(String(u.email || "").toLowerCase());
-
+/* ---------- Administrador: definido apenas no banco (papel = 'admin') ---------- */
+export const ehAdmin = (u) => !!u && u.papel === "admin";
 /* ---------- Respostas e proteção das rotas ---------- */
 export const responder = (res, status, dados) => res.status(status).json(dados);
 export const falha = (res, status, msg) => responder(res, status, { erro: msg });
